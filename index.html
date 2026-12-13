@@ -2341,6 +2341,12 @@ SEED.asetserah=[];
 SEED.asetservis=[];
 SEED.wakontak=[];
 SEED.suratcfg=[];
+SEED.rkpeta=[
+ {id:'rp1',nama:'Bukaan Blok A',kategori:'Blok',status:'revegetasi',luas:14,sumber:'Contoh',catatan:'Revegetasi sengon.',demo:true,geo:{type:'Polygon',coordinates:[[[121.9460,-4.6505],[121.9495,-4.6505],[121.9495,-4.6540],[121.9460,-4.6540],[121.9460,-4.6505]]]}},
+ {id:'rp2',nama:'Bukaan Blok B',kategori:'Blok',status:'penataan',luas:11,sumber:'Contoh',catatan:'Penataan permukaan selesai.',demo:true,geo:{type:'Polygon',coordinates:[[[121.9600,-4.6575],[121.9630,-4.6575],[121.9630,-4.6605],[121.9600,-4.6605],[121.9600,-4.6575]]]}},
+ {id:'rp3',nama:'Kolam sedimen KS-1',kategori:'Kolam sedimen',status:'bukaan',luas:1.2,sumber:'Contoh',demo:true,geo:{type:'Polygon',coordinates:[[[121.9510,-4.6520],[121.9522,-4.6520],[121.9522,-4.6531],[121.9510,-4.6531],[121.9510,-4.6520]]]}},
+ {id:'rp4',nama:'Titik tanam contoh',kategori:'Titik Tanam',status:'revegetasi',luas:0,sumber:'Contoh',demo:true,geo:{type:'Point',coordinates:[121.9478,-4.6528]}}
+];
 var COLS=Object.keys(SEED);
 var RK_DEF={tahun:2026,nomor:'T-2350.RKAB/MB.04/DJB.M/2026',tgl:'2026-11-09',berlaku:'2026-12-31',limit:0,satuan:'ton',komoditas:'bijih nikel',penerbit:'Direktorat Jenderal Mineral dan Batubara',sifat:'Segera',lampiran:'Satu berkas (pokok-pokok kegiatan)',perihal:'Persetujuan RKAB IUP Tahap Operasi Produksi PT Surya Saga Utama Tahun 2026',
  ketentuan:['Persetujuan diberikan berdasarkan evaluasi data dan dokumen pendukung yang disampaikan.','Dilarang disalahgunakan untuk kegiatan usaha pertambangan yang tidak sesuai peraturan perundang-undangan.','Akibat hukum atas ketidakbenaran data atau penyalahgunaan menjadi tanggung jawab perusahaan, dan persetujuan dapat dibatalkan.','Bila ada kekeliruan, persetujuan diperbaiki sesuai ketentuan peraturan perundang-undangan.']};
@@ -6029,6 +6035,182 @@ function rcHero(tab){
         kpi('Selisih dari target',(sel>0?'+':'')+nf(sel),sel>=0?'rkh-up':'rkh-dn'))));
 }
 
+/* ====================== Peta Reklamasi (spasial v1) ======================
+   Leaflet + citra Esri (gratis) + mode Skema vektor. Unggah KML/KMZ/GeoJSON
+   -> fitur (poligon=Blok, titik=Titik Tanam); luas ha otomatis; warna per
+   status; klik -> detail; ekspor GeoJSON. Koleksi: rkpeta. Terpisah dari GIS. */
+var RK_PETA={base:'satelit',q:'',tabel:false,map:null,_layers:{},busy:false};
+var RK_STAT={bukaan:['Bukaan','#8A5A00'],penataan:['Penataan','#2563EB'],revegetasi:['Revegetasi','#127A52'],berhasil:['Berhasil','#0A7C70'],diserahkan:['Diserahkan','#7A3FB8']};
+var RK_KAT=['Blok','Titik Tanam','Batas area','Kolam sedimen','Timbunan','Jalan tambang','Fasilitas','Lainnya'];
+function rkStatLbl(s){return (RK_STAT[s]||[s||'—'])[0]}
+function rkStatCol(s){return (RK_STAT[s]||['','#0A7C70'])[1]}
+function rkPetaRows(){return S.rkpeta||[]}
+function rkArea(geom){
+  function ring(r){if(!r||r.length<3)return 0;var a=0,R=6378137,i,p1,p2;for(i=0;i<r.length-1;i++){p1=r[i];p2=r[i+1];if(!p1||!p2)continue;a+=(p2[0]-p1[0])*Math.PI/180*(2+Math.sin(p1[1]*Math.PI/180)+Math.sin(p2[1]*Math.PI/180))}return a*R*R/2}
+  var g=geom&&geom.type==='Feature'?geom.geometry:geom;if(!g||!g.coordinates)return 0;var c=g.coordinates;
+  try{
+    if(g.type==='Polygon')return Math.abs(ring(c[0]))/1e4;
+    if(g.type==='MultiPolygon')return c.reduce(function(s,poly){return s+Math.abs(ring(poly&&poly[0]))},0)/1e4;
+  }catch(e){}
+  return 0;
+}
+function rkCss(){
+  if(!document.getElementById('rkp-lcss')){var l=document.createElement('link');l.id='rkp-lcss';l.rel='stylesheet';l.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css';document.head.appendChild(l)}
+  if(document.getElementById('rkp-style'))return;
+  var s=document.createElement('style');s.id='rkp-style';
+  s.textContent=".rkp-grid{display:grid;grid-template-columns:1.7fr 1fr;gap:14px;align-items:start}@media(max-width:860px){.rkp-grid{grid-template-columns:1fr}}"
+   +".rkp-map{height:460px;border-radius:13px;overflow:hidden;border:1px solid var(--line);background:var(--surface2)}"
+   +".rkp-map.rkp-skema{background:var(--surface);background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:34px 34px}"
+   +".rkp-map .leaflet-container{height:100%;width:100%;background:transparent;font:inherit}"
+   +".rkp-msg{display:flex;align-items:center;justify-content:center;height:100%;color:var(--muted);font-size:13px;padding:20px;text-align:center}"
+   +".rkp-up{display:flex;flex-direction:column;gap:9px}.rkp-up label{font-size:12px;color:var(--muted);margin-bottom:-4px}"
+   +".rkp-flist{display:flex;flex-direction:column;gap:6px;max-height:430px;overflow:auto}"
+   +".rkp-fi{display:flex;align-items:center;gap:9px;padding:9px 11px;border:1px solid var(--line);border-radius:10px;cursor:pointer;background:var(--surface)}.rkp-fi:hover{background:var(--surface2)}"
+   +".rkp-dot{width:11px;height:11px;border-radius:3px;flex:none}.rkp-fi .nm{font-weight:600;font-size:13px}.rkp-fi .mt{font-size:11.5px;color:var(--muted)}"
+   +".rkp-pop{font:13px var(--f-body);min-width:170px}.rkp-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}"
+   +".rkp-seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}.rkp-seg button{border:0;background:var(--surface);padding:7px 13px;font:inherit;font-size:12.5px;cursor:pointer;color:var(--muted)}.rkp-seg button.on{background:var(--brand);color:#fff}";
+  document.head.appendChild(s);
+}
+function rkFeats(gj){
+  var out=[];
+  function push(f){if(!f)return;var g=f.type==='Feature'?f.geometry:f;if(!g||!g.type)return;var p=f.properties||{};var nm=p.name||p.Name||p.NAMA||p.nama||p.title||'';out.push({name:nm,geom:g})}
+  if(!gj)return out;
+  if(gj.type==='FeatureCollection')(gj.features||[]).forEach(push);
+  else if(gj.type==='Feature')push(gj);
+  else if(gj.type)push({type:'Feature',geometry:gj,properties:{}});
+  return out;
+}
+async function rkKml(text){var tg=await gisLib('togeojson');var dom=new DOMParser().parseFromString(text,'text/xml');return rkFeats(tg.kml(dom))}
+async function rkParse(file){
+  var nm=(file.name||'').toLowerCase(),text;
+  if(nm.endsWith('.kmz')){var Z=await gisLib('jszip');var zip=await Z.loadAsync(file);var kn=Object.keys(zip.files).find(function(n){return n.toLowerCase().endsWith('.kml')});if(!kn)throw new Error('KMZ tanpa berkas KML');text=await zip.files[kn].async('string');return rkKml(text)}
+  text=await file.text();
+  if(nm.endsWith('.kml'))return rkKml(text);
+  return rkFeats(JSON.parse(text));
+}
+async function rkUpload(fileEl,katEl,statEl,btn){
+  var f=fileEl.files&&fileEl.files[0];if(!f){toast('Pilih berkas KML/KMZ/GeoJSON dulu');return}
+  RK_PETA.busy=true;btn.disabled=true;var old=btn.textContent;btn.textContent='Memproses…';
+  try{
+    var feats=await rkParse(f);
+    if(!feats.length){toast('Tidak ada fitur yang terbaca dari berkas');return}
+    var kat=katEl.value,stat=statEl.value||'bukaan',n=0;
+    for(var i=0;i<feats.length;i++){var g=feats[i].geom;if(!g)continue;
+      var isPt=(g.type==='Point'||g.type==='MultiPoint');
+      var k=kat||(isPt?'Titik Tanam':'Blok');
+      await save('rkpeta',null,{nama:feats[i].name||(k+' '+(rkPetaRows().length+n+1)),kategori:k,status:stat,geo:g,luas:rkArea(g),sumber:f.name});n++;
+    }
+    toast(n+' fitur disimpan ke peta');fileEl.value='';
+  }catch(e){toast('Gagal membaca berkas: '+((e&&e.message)||e))}
+  finally{RK_PETA.busy=false;btn.disabled=false;btn.textContent=old;schedule()}
+}
+function rkExport(){
+  var rows=rkPetaRows();if(!rows.length){toast('Belum ada fitur untuk diekspor');return}
+  var fc={type:'FeatureCollection',features:rows.map(function(r){return {type:'Feature',properties:{nama:r.nama,kategori:r.kategori,status:r.status,luas:r.luas,sumber:r.sumber},geometry:r.geo}})};
+  gisUnduh(new Blob([JSON.stringify(fc,null,2)],{type:'application/geo+json'}),'peta-reklamasi-'+gisSlug(coName()||'ktt')+'.geojson');
+}
+function rkPopup(r){
+  var d=h('div',{class:'rkp-pop'});
+  d.append(h('b',{text:r.nama||'Fitur'}));
+  d.append(h('div',{style:'margin:4px 0;color:var(--muted);font-size:12px',text:(r.kategori||'')+' · '+rkStatLbl(r.status)+((+r.luas)?(' · '+(+r.luas).toFixed(2)+' ha'):'')}));
+  if(r.sumber)d.append(h('div',{style:'font-size:11.5px;color:var(--muted)',text:'Sumber: '+r.sumber}));
+  if(r.catatan)d.append(h('div',{style:'margin-top:4px;font-size:12px',text:r.catatan}));
+  d.append(h('button',{class:'btn danger sm',style:'margin-top:8px',onclick:function(){if(window.confirm('Hapus fitur “'+(r.nama||'')+'” dari peta?')){remove('rkpeta',r.id)}}},'Hapus'));
+  return d;
+}
+function rkMapInit(el){
+  var L=window.L;if(!L)return;
+  if(RK_PETA.map){try{RK_PETA.map.remove()}catch(e){}RK_PETA.map=null}
+  RK_PETA._layers={};
+  try{el.innerHTML=''}catch(e){}
+  var map=L.map(el,{zoomControl:true});RK_PETA.map=map;
+  if(RK_PETA.base==='satelit'){
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Citra © Esri, Maxar, Earthstar Geographics'}).addTo(map);
+  }
+  var grp=L.featureGroup().addTo(map);
+  rkPetaRows().forEach(function(r){
+    if(!r.geo)return;var col=rkStatCol(r.status),lay;
+    try{
+      if(r.geo.type==='Point'){var cc=r.geo.coordinates;lay=L.circleMarker([cc[1],cc[0]],{radius:7,color:'#fff',weight:2,fillColor:col,fillOpacity:1})}
+      else{lay=L.geoJSON(r.geo,{style:{color:col,weight:2,fillColor:col,fillOpacity:.3}})}
+    }catch(e){return}
+    lay.bindTooltip((r.nama||'Fitur')+' · '+rkStatLbl(r.status),{sticky:true});
+    lay.bindPopup(rkPopup(r));
+    grp.addLayer(lay);RK_PETA._layers[r.id]=lay;
+  });
+  try{var b=grp.getBounds();if(b&&b.isValid())map.fitBounds(b.pad(0.25));else map.setView([-4.65,121.95],11)}catch(e){map.setView([-4.65,121.95],11)}
+  setTimeout(function(){try{map.invalidateSize()}catch(e){}},90);
+}
+function rcPeta(){
+  rkCss();
+  var root=h('div',{style:'display:flex;flex-direction:column;gap:14px'});
+  var rows=rkPetaRows(),q=(RK_PETA.q||'').toLowerCase();
+  var shown=q?rows.filter(function(r){return (((r.nama||'')+' '+(r.kategori||'')+' '+(r.sumber||'')).toLowerCase().indexOf(q)>=0)}):rows;
+  var totHa=rows.reduce(function(a,r){return a+(+r.luas||0)},0);
+
+  var seg=h('div',{class:'rkp-seg'},
+    h('button',{class:RK_PETA.base==='satelit'?'on':'',onclick:function(){RK_PETA.base='satelit';schedule()},text:'Satelit'}),
+    h('button',{class:RK_PETA.base==='skema'?'on':'',onclick:function(){RK_PETA.base='skema';schedule()},text:'Skema'}));
+  var bar=h('div',{class:'rkp-bar'},
+    h('div',{style:'font-weight:700'},String(rows.length)+' fitur'),
+    h('div',{style:'color:var(--muted)',text:'· '+totHa.toFixed(2)+' ha'}),
+    seg,
+    h('button',{class:'btn',onclick:function(){RK_PETA.tabel=!RK_PETA.tabel;schedule()},text:RK_PETA.tabel?'Sembunyikan tabel':'Tabel fitur'}),
+    h('button',{class:'btn',onclick:rkExport,text:'Ekspor GeoJSON'}),
+    h('input',{class:'inp',placeholder:'Cari nama / kategori',value:RK_PETA.q,oninput:function(e){RK_PETA.q=e.target.value;schedule()},style:'flex:1;min-width:150px'}));
+  root.append(h('section',{class:'panel'},bar));
+
+  var mapEl=h('div',{class:'rkp-map'+(RK_PETA.base==='skema'?' rkp-skema':''),id:'rkp-map'});
+  mapEl.append(h('div',{class:'rkp-msg',text:'Memuat peta…'}));
+
+  var fileEl=h('input',{class:'inp',type:'file',accept:'.geojson,.json,.kml,.kmz'});
+  var katEl=h('select',{class:'inp'});katEl.append(h('option',{value:'',text:'Ikuti berkas (poligon→Blok, titik→Titik Tanam)'}));RK_KAT.forEach(function(k){katEl.append(h('option',{value:k,text:k}))});
+  var statEl=h('select',{class:'inp'});Object.keys(RK_STAT).forEach(function(sv){statEl.append(h('option',{value:sv,text:rkStatLbl(sv)}))});
+  var upBtn=h('button',{class:'btn primary'},'Unggah & simpan fitur');
+  upBtn.addEventListener('click',function(){rkUpload(fileEl,katEl,statEl,upBtn)});
+  var up=h('section',{class:'panel rkp-up'},
+    h('div',{style:'font-weight:700'},'Unggah KML / KMZ / GeoJSON'),
+    h('div',{style:'color:var(--muted);font-size:12px'},'Tiap placemark jadi satu fitur; luas poligon dihitung otomatis.'),
+    h('label',{text:'Berkas peta'}),fileEl,
+    h('label',{text:'Kategori'}),katEl,
+    h('label',{text:'Status awal'}),statEl,
+    upBtn);
+
+  var flist=h('div',{class:'rkp-flist'});
+  if(!shown.length)flist.append(h('div',{style:'color:var(--muted);padding:8px;font-size:13px',text:rows.length?'Tidak ada yang cocok.':'Belum ada fitur. Unggah KML/KMZ/GeoJSON.'}));
+  shown.forEach(function(r){
+    flist.append(h('div',{class:'rkp-fi',onclick:function(){var ly=RK_PETA._layers[r.id];if(ly&&RK_PETA.map){try{if(ly.getBounds&&ly.getBounds().isValid())RK_PETA.map.fitBounds(ly.getBounds().pad(0.4));else if(ly.getLatLng)RK_PETA.map.setView(ly.getLatLng(),16);if(ly.openPopup)ly.openPopup()}catch(e){}}}},
+      h('span',{class:'rkp-dot',style:'background:'+rkStatCol(r.status)}),
+      h('div',{style:'flex:1;min-width:0'},
+        h('div',{class:'nm',text:r.nama||'Fitur'}),
+        h('div',{class:'mt',text:(r.kategori||'')+' · '+rkStatLbl(r.status)+((+r.luas)?(' · '+(+r.luas).toFixed(2)+' ha'):'')}))));
+  });
+  var side=h('div',{style:'display:flex;flex-direction:column;gap:14px'},up,
+    h('section',{class:'panel'},h('div',{style:'font-weight:700;margin-bottom:8px'},'Fitur'),flist));
+
+  root.append(h('div',{class:'rkp-grid'},mapEl,side));
+
+  if(RK_PETA.tabel){
+    var tb=h('table',{class:'tbl'});
+    tb.append(h('thead',{},h('tr',{},['Nama','Kategori','Status','Luas (ha)','Sumber',''].map(function(x){return h('th',{text:x})}))));
+    var tbody=h('tbody');
+    rows.forEach(function(r){
+      tbody.append(h('tr',{},
+        h('td',{text:r.nama||'—'}),h('td',{text:r.kategori||'—'}),
+        h('td',{},h('span',{class:'rkp-dot',style:'display:inline-block;margin-right:6px;background:'+rkStatCol(r.status)}),document.createTextNode(rkStatLbl(r.status))),
+        h('td',{text:(+r.luas||0).toFixed(2)}),h('td',{text:r.sumber||'—'}),
+        h('td',{},h('button',{class:'btn danger sm',onclick:function(){if(window.confirm('Hapus fitur “'+(r.nama||'')+'”?'))remove('rkpeta',r.id)}},'Hapus'))));
+    });
+    tb.append(tbody);
+    root.append(h('section',{class:'panel'},h('div',{style:'font-weight:700;margin-bottom:8px'},'Tabel fitur'),tb));
+  }
+
+  gisLib('leaflet').then(function(){requestAnimationFrame(function(){if(document.body.contains(mapEl))rkMapInit(mapEl)})})
+    .catch(function(e){try{mapEl.innerHTML=''}catch(_){}mapEl.append(h('div',{class:'rkp-msg',text:'Peta gagal dimuat (butuh internet untuk Leaflet). '+((e&&e.message)||'')}))});
+
+  return root;
+}
+
 /* Hero foto generik (Wave 2b). Dipakai menu lain; kelas rkh-* dipakai ulang.
    KT_HERO_IMG diisi URL foto berlisensi per menu; fallback ke RK_HERO_IMG. */
 var KT_HERO_IMG={
@@ -7022,7 +7204,7 @@ RC_DASH.push(function(){
 });
 
 RC_TABS=[['dashboard','Dashboard',function(){return rcDash()}],['rencana','Rencana vs realisasi',function(){return rcPlan()}],['giat','Kegiatan lapangan',rcGiat],['revegetasi','Revegetasi',function(){return rcRev()}],['pelihara','Pemeliharaan',function(){return rcPelihara()}],
-  ['petak','Petak ukur',rcPetak],['nilai','Penilaian keberhasilan',rcNilai],['biaya','Biaya reklamasi',rcBiaya],['semai','Produksi bibit',rcSemai],['peruntukan','Peruntukan lahan',rcPeruntukan],['hayati','Keanekaragaman hayati',rcHayati],['aat','Air asam tambang',rcAat],['jadwal','Jadwal & pengingat',rcJadwal],
+  ['petak','Petak ukur',rcPetak],['nilai','Penilaian keberhasilan',rcNilai],['biaya','Biaya reklamasi',rcBiaya],['semai','Produksi bibit',rcSemai],['peruntukan','Peruntukan lahan',rcPeruntukan],['peta','Peta spasial',function(){return rcPeta()}],['hayati','Keanekaragaman hayati',rcHayati],['aat','Air asam tambang',rcAat],['jadwal','Jadwal & pengingat',rcJadwal],
   ['tanah','Tanah pucuk dan bibit',rcTanah],['erosi','Pengendali erosi',rcErosi],['pasca','Evaluasi dan pascatambang',rcPasca],['jaminan','Jaminan',function(){return rcJam()}],['serah','Serah terima',function(){return rcSerah()}],['dok','Dokumen dan laporan',rcDok],['ekspor','Ekspor laporan',function(){return rcEkspor()}]];
 
 /* ===== Ekspor laporan reklamasi format ESDM/RKAB (Excel dan PDF) ===== */
@@ -18004,7 +18186,9 @@ var GIS_LIB={};
 function gisLib(k){
   var U={xlsx:['https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',function(){return window.XLSX}],
     jszip:['https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js',function(){return window.JSZip}],
-    shp:['https://cdnjs.cloudflare.com/ajax/libs/shpjs/3.6.3/shp.min.js',function(){return window.shp}]}[k];
+    shp:['https://cdnjs.cloudflare.com/ajax/libs/shpjs/3.6.3/shp.min.js',function(){return window.shp}],
+    leaflet:['https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js',function(){return window.L}],
+    togeojson:['https://cdnjs.cloudflare.com/ajax/libs/togeojson/0.16.0/togeojson.min.js',function(){return window.toGeoJSON}]}[k];
   if(U[1]())return Promise.resolve(U[1]());
   if(!GIS_LIB[k])GIS_LIB[k]=gisMuatLib(U[0]).then(function(){return U[1]()});
   return GIS_LIB[k];
