@@ -2287,9 +2287,9 @@ SEED.jadwal=[
  {id:'jd3',jenis:'Pelaporan',judul:'Laporan pelaksanaan reklamasi 2026',tgl_target:'2027-01-31',pengingat:'Tidak',wa_nomor:'',status:'Rencana',pic:'Pengawas Lingkungan',catatan:'Tenggat laporan tahunan.',demo:true}
 ];
 SEED.biaya=[
- {id:'bi1',tahun:2026,kelompok:'langsung',komponen:'Penataan lahan',sub:'Pembentukan lahan',rencana:300000000,realisasi:116000000,catatan:'',demo:true},
- {id:'bi2',tahun:2026,kelompok:'langsung',komponen:'Revegetasi',sub:'Penanaman dan pemeliharaan',rencana:640000000,realisasi:225500000,catatan:'',demo:true},
- {id:'bi3',tahun:2026,kelompok:'tidak_langsung',komponen:'Supervisi dan administrasi',sub:'Pengawasan lapangan',rencana:85000000,realisasi:40000000,catatan:'',demo:true}
+ {id:'bi1',tahun:2026,kelompok:'Langsung',komponen:'Penataan lahan',sub:'Pembentukan lahan',rencana:300000000,realisasi:116000000,catatan:'',demo:true},
+ {id:'bi2',tahun:2026,kelompok:'Langsung',komponen:'Revegetasi',sub:'Penanaman dan pemeliharaan',rencana:640000000,realisasi:225500000,catatan:'',demo:true},
+ {id:'bi3',tahun:2026,kelompok:'Tidak langsung',komponen:'Supervisi dan administrasi',sub:'Pengawasan lapangan',rencana:85000000,realisasi:40000000,catatan:'',demo:true}
 ];
 SEED.aat=[
  {id:'at1',tanggal:'2026-10-30',lokasi:'Outlet kolam sedimen KS-1',ph_awal:5.4,debit:12,perlakuan:'Penambahan kapur tohor',ph_akhir:7.1,petugas:'Petugas Lingkungan',catatan:'Memenuhi baku mutu.',demo:true},
@@ -5295,6 +5295,9 @@ var RC_SHORT=['Backfilling','Penataan lahan','Revegetasi','Bentuk lain'];
 var RC_ROWKEY=['1 Pengisian','2 Pengaturan','3 Penghijauan','4 Reklamasi bentuk lain'];
 var RC_JAM=['Jaminan reklamasi','Jaminan pascatambang'];
 var RC_REV_TGT=80;
+var RC_NILAI_TGT=80;
+function nilaiTotal(r){var a=[r.skor_penataan,r.skor_revegetasi,r.skor_akhir].map(Number).filter(function(x){return !isNaN(x)});return a.length?Math.round(a.reduce(function(s,x){return s+x},0)/a.length):null}
+function nilaiLulus(r){var t=nilaiTotal(r);return t!=null&&t>=RC_NILAI_TGT}
 function rcN(v){return Number(v)||0}
 function rcSum(a,k){return a.reduce(function(s,r){return s+rcN(r[k])},0)}
 function rcPct(a,b){return b>0?Math.round(a/b*100):null}
@@ -5386,6 +5389,70 @@ CFG.pelihara={key:'pelihara',add:'Catat pemeliharaan',empty:'Belum ada pemelihar
    {l:'Tanaman',r:function(r){return r.tanaman||'—'}},
    {l:'Jumlah',r:function(r){return r.jumlah==null||r.jumlah===''?'—':nf(r.jumlah)}},
    {l:'PIC',r:function(r){return r.pic||'—'}}]};
+CFG.nilai={key:'nilai',add:'Catat penilaian',empty:'Belum ada penilaian keberhasilan.',title:'Penilaian keberhasilan',
+  fields:[
+   {k:'tahun',l:'Tahun',t:'number',req:1},
+   {k:'area',l:'Area',t:'text',req:1},
+   {k:'skor_penataan',l:'Skor penataan lahan (0-100)',t:'number',req:1},
+   {k:'skor_revegetasi',l:'Skor revegetasi (0-100)',t:'number',req:1},
+   {k:'skor_akhir',l:'Skor akhir (0-100)',t:'number',req:1},
+   {k:'penilai',l:'Penilai',t:'text'},
+   {k:'tanggal',l:'Tanggal',t:'date'},
+   {k:'catatan',l:'Catatan',t:'area'}],
+  defaults:{tanggal:isoOf(TODAY)},
+  sort:function(a,b){return (Number(b.tahun)||0)-(Number(a.tahun)||0)||String(a.area||'').localeCompare(String(b.area||''))},
+  cols:[
+   {l:'Tahun',r:function(r){return r.tahun||'—'}},
+   {l:'Area',r:function(r){return r.area||'—'}},
+   {l:'Penataan',r:function(r){return r.skor_penataan==null||r.skor_penataan===''?'—':nf(r.skor_penataan)}},
+   {l:'Revegetasi',r:function(r){return r.skor_revegetasi==null||r.skor_revegetasi===''?'—':nf(r.skor_revegetasi)}},
+   {l:'Akhir',r:function(r){return r.skor_akhir==null||r.skor_akhir===''?'—':nf(r.skor_akhir)}},
+   {l:'Total',r:function(r){var t=nilaiTotal(r);return t==null?'—':t+'%'}},
+   {l:'Status',r:function(r){return badge(nilaiLulus(r)?'Lulus':'Belum',nilaiLulus(r)?'good':'warn')}}]};
+CFG.petak={key:'petak',add:'Catat pengukuran',empty:'Belum ada pengukuran petak ukur.',title:'Petak ukur',
+  fields:[
+   {k:'kode',l:'Kode petak',t:'text',req:1},
+   {k:'lokasi',l:'Lokasi',t:'text'},
+   {k:'lat',l:'Lintang',t:'number'},
+   {k:'lng',l:'Bujur',t:'number'},
+   {k:'luas',l:'Luas petak (m2)',t:'number'},
+   {k:'tanggal',l:'Tanggal ukur',t:'date',req:1},
+   {k:'tinggi_rata',l:'Tinggi rata-rata (cm)',t:'number'},
+   {k:'diameter',l:'Diameter (cm)',t:'number'},
+   {k:'tutupan',l:'Tutupan tajuk (%)',t:'number'},
+   {k:'hidup',l:'Pokok hidup',t:'number'},
+   {k:'tanaman',l:'Tanaman',t:'text'},
+   {k:'pic',l:'Penanggung jawab',t:'text'},
+   {k:'catatan',l:'Catatan',t:'area'}],
+  defaults:{tanggal:isoOf(TODAY)},
+  sort:function(a,b){return String(a.kode||'').localeCompare(String(b.kode||''))||String(a.tanggal||'').localeCompare(String(b.tanggal||''))},
+  cols:[
+   {l:'Kode',r:function(r){return r.kode||'—'}},
+   {l:'Lokasi',r:function(r){return r.lokasi||'—'}},
+   {l:'Tanggal',r:function(r){return fmt(r.tanggal)}},
+   {l:'Tinggi (cm)',r:function(r){return r.tinggi_rata==null||r.tinggi_rata===''?'—':nf(r.tinggi_rata)}},
+   {l:'Tutupan (%)',r:function(r){return r.tutupan==null||r.tutupan===''?'—':nf(r.tutupan)}},
+   {l:'Hidup',r:function(r){return r.hidup==null||r.hidup===''?'—':nf(r.hidup)}}]};
+CFG.biaya={key:'biaya',add:'Tambah komponen biaya',empty:'Belum ada komponen biaya reklamasi.',title:'Biaya reklamasi',
+  fields:[
+   {k:'tahun',l:'Tahun',t:'number',req:1},
+   {k:'kelompok',l:'Kelompok',t:'select',req:1,o:['Langsung','Tidak langsung']},
+   {k:'komponen',l:'Komponen',t:'text',req:1},
+   {k:'sub',l:'Sub komponen',t:'text'},
+   {k:'rencana',l:'Rencana (Rp)',t:'number'},
+   {k:'realisasi',l:'Realisasi (Rp)',t:'number'},
+   {k:'catatan',l:'Catatan',t:'area'}],
+  defaults:{tahun:(new Date().getFullYear())},
+  filter:{k:'kelompok',all:'Semua kelompok'},
+  sort:function(a,b){return String(a.kelompok||'').localeCompare(String(b.kelompok||''))||String(a.komponen||'').localeCompare(String(b.komponen||''))},
+  cols:[
+   {l:'Tahun',r:function(r){return r.tahun||'—'}},
+   {l:'Kelompok',r:function(r){return r.kelompok?badge(r.kelompok,'info'):'—'}},
+   {l:'Komponen',r:function(r){return r.komponen||'—'}},
+   {l:'Sub',r:function(r){return r.sub||'—'}},
+   {l:'Rencana',r:function(r){return rcRp(r.rencana)}},
+   {l:'Realisasi',r:function(r){return rcRp(r.realisasi)}},
+   {l:'Serapan',r:function(r){var a=Number(r.realisasi),b=Number(r.rencana);return b?Math.round(a/b*100)+'%':'—'}}]};
 CFG.peruntukan={key:'peruntukan',add:'Tambah peruntukan',empty:'Belum ada peruntukan lahan.',title:'Peruntukan lahan',
   fields:[
    {k:'blok',l:'Blok',t:'text',req:1},
@@ -5755,6 +5822,48 @@ function rcPelihara(){
     kpi('Kegiatan bulan ini',String(mo),'Bulan berjalan',mo?'info':''),
     kpi('Jenis terbanyak',top||'—',top?cnt[top]+' kegiatan':'Belum ada data')));
   root.append(panel('Catatan pemeliharaan','Riwayat penyulaman, pemupukan, dan pengendalian gulma/hama per area.',listView('pelihara')));
+  return root;
+}
+
+/* ---- tab: penilaian, petak ukur, biaya ---- */
+function rcNilai(){
+  var L=S.nilai||[],tots=L.map(nilaiTotal).filter(function(x){return x!=null}),avg=tots.length?Math.round(tots.reduce(function(s,x){return s+x},0)/tots.length):null,ok=L.filter(nilaiLulus).length;
+  var root=h('div',{style:'display:flex;flex-direction:column;gap:16px'});
+  root.append(h('div',{class:'grid'},
+    kpi('Area dinilai',String(L.length),'Seluruh penilaian tercatat'),
+    kpi('Rata-rata total',avg==null?'—':avg+'%','Target '+RC_NILAI_TGT+'%',avg==null?'':avg>=RC_NILAI_TGT?'good':'warn'),
+    kpi('Jumlah lulus',String(ok),'Total skor minimal '+RC_NILAI_TGT+'%',ok?'good':'')));
+  root.append(panel('Penilaian keberhasilan','Total = rata-rata skor penataan, revegetasi, dan akhir. Lulus bila total minimal '+RC_NILAI_TGT+'%; angka ini acuan internal, sesuaikan dengan kriteria pada dokumen yang disetujui.',listView('nilai')));
+  return root;
+}
+function rcPetak(){
+  var L=S.petak||[],codes=[];
+  L.forEach(function(r){if(r.kode&&codes.indexOf(r.kode)<0)codes.push(r.kode)});
+  codes.sort();
+  var root=h('div',{style:'display:flex;flex-direction:column;gap:16px'});
+  root.append(h('div',{class:'grid'},
+    kpi('Jumlah petak',String(codes.length),'Kode petak unik',codes.length?'info':''),
+    kpi('Pengukuran total',String(L.length),'Seluruh catatan pengukuran')));
+  var sel=ui.rpk&&codes.indexOf(ui.rpk)>=0?ui.rpk:codes[0];
+  var hist=L.filter(function(r){return r.kode===sel}).sort(function(a,b){return String(a.tanggal||'').localeCompare(String(b.tanggal||''))});
+  var dash=function(v){return v==null||v===''?'—':nf(v)};
+  root.append(panel('Riwayat per petak','Pengukuran berturut-turut pada satu petak ukur.',
+    codes.length?h('div',{class:'toolbar',style:'margin:0 0 10px'},h('label',{class:'fld',style:'flex-direction:row;align-items:center;gap:8px'},h('span',null,'Petak'),
+      h('select',{'aria-label':'Petak',onchange:function(e){ui.rpk=e.target.value;paint()}},codes.map(function(a){return h('option',{value:a,selected:a===sel},a)})))):null,
+    hist.length?rcTable(['Tanggal','Tinggi (cm)','Diameter (cm)','Tutupan (%)','Hidup'],hist.map(function(r){return [fmt(r.tanggal),dash(r.tinggi_rata),dash(r.diameter),dash(r.tutupan),dash(r.hidup)]})):h('p',{class:'empty',text:'Belum ada pengukuran untuk ditampilkan.'})));
+  root.append(panel('Catatan pengukuran','Setiap pengukuran dicatat per kode petak dan tanggal.',listView('petak')));
+  return root;
+}
+function rcBiaya(){
+  var L=S.biaya||[],rn=rcSum(L,'rencana'),rl=rcSum(L,'realisasi'),pct=rcPct(rl,rn),root=h('div',{style:'display:flex;flex-direction:column;gap:16px'});
+  root.append(h('div',{class:'grid'},
+    kpi('Total rencana',rcRp(rn),L.length+' komponen'),
+    kpi('Total realisasi',rcRp(rl),'Seluruh komponen','info'),
+    kpi('Serapan',pct==null?'—':pct+'%',rn?'Realisasi terhadap rencana':'Belum ada rencana biaya',pct==null?'':pct>100?'crit':pct>=50?'good':'warn')));
+  var grp=['Langsung','Tidak langsung'].map(function(g){var a=L.filter(function(r){return r.kelompok===g}),x=rcSum(a,'rencana'),y=rcSum(a,'realisasi'),p=rcPct(y,x);
+    return [g,rcRp(x),rcRp(y),p==null?'—':p+'%']});
+  root.append(panel('Ringkasan per kelompok','Subtotal biaya langsung dan tidak langsung.',rcTable(['Kelompok','Rencana','Realisasi','Serapan'],grp,['Total',rcRp(rn),rcRp(rl),pct==null?'—':pct+'%'])));
+  root.append(panel('Rincian biaya reklamasi','Rencana dan realisasi per komponen.',listView('biaya')));
   return root;
 }
 
@@ -6767,7 +6876,7 @@ RC_DASH.push(function(){
 });
 
 RC_TABS=[['dashboard','Dashboard',function(){return rcDash()}],['rencana','Rencana vs realisasi',function(){return rcPlan()}],['giat','Kegiatan lapangan',rcGiat],['revegetasi','Revegetasi',function(){return rcRev()}],['pelihara','Pemeliharaan',function(){return rcPelihara()}],
-  ['semai','Produksi bibit',rcSemai],['peruntukan','Peruntukan lahan',rcPeruntukan],['hayati','Keanekaragaman hayati',rcHayati],['aat','Air asam tambang',rcAat],['jadwal','Jadwal & pengingat',rcJadwal],
+  ['petak','Petak ukur',rcPetak],['nilai','Penilaian keberhasilan',rcNilai],['biaya','Biaya reklamasi',rcBiaya],['semai','Produksi bibit',rcSemai],['peruntukan','Peruntukan lahan',rcPeruntukan],['hayati','Keanekaragaman hayati',rcHayati],['aat','Air asam tambang',rcAat],['jadwal','Jadwal & pengingat',rcJadwal],
   ['tanah','Tanah pucuk dan bibit',rcTanah],['erosi','Pengendali erosi',rcErosi],['pasca','Evaluasi dan pascatambang',rcPasca],['jaminan','Jaminan',function(){return rcJam()}],['dok','Dokumen dan laporan',rcDok]];
 
 /* ===== navigasi dengan toggle: ponsel = buka/tutup, desktop = ciutkan ke ikon, grup bisa dilipat ===== */
