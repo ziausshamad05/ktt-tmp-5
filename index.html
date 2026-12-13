@@ -1997,6 +1997,24 @@ input[type=time]:focus,input[type=tel]:focus{border-color:var(--brand);outline:n
 @media (max-width:900px){.ks-grid{grid-template-columns:1fr}.ks-ai{position:static}}
 @media (max-width:600px){.ks-form{grid-template-columns:1fr}.ks-opts{grid-template-columns:1fr}.ks-jh{display:none}.ks-jr{grid-template-columns:1fr 1fr;padding:8px;border:1px solid var(--line);border-radius:12px}.ks-item{grid-template-columns:1fr}.dlg.ks-wide{width:calc(100vw - 16px)}}
 .ks-opt.ks-off{opacity:.55;cursor:not-allowed}
+.rkh-hero{position:relative;border-radius:16px;overflow:hidden;isolation:isolate;border:1px solid var(--line-2,rgba(0,0,0,.08));color:#fff}
+.rkh-ph,.rkh-shade{position:absolute;inset:0}
+.rkh-ph{z-index:-2;background:linear-gradient(135deg,#1d2e23,#3a4a2c) center/cover;background-size:cover;background-position:center}
+.rkh-shade{z-index:-1;background:linear-gradient(100deg,rgba(10,17,15,.95),rgba(10,17,15,.86) 30%,rgba(10,17,15,.5) 52%,rgba(10,17,15,.15) 75%,rgba(10,17,15,.05))}
+.rkh-body{padding:22px 26px 0;min-height:220px;display:flex;flex-direction:column;gap:8px}
+.rkh-crumb{font-size:12px;color:rgba(255,255,255,.7)}
+.rkh-eyebrow{display:flex;align-items:center;gap:10px;margin-top:6px;font-size:11.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#8fe9db}
+.rkh-eyebrow::before{content:"";width:22px;height:2px;border-radius:2px;background:#46dcc8;flex:none}
+.rkh-hero h1.rkh-title{font-family:var(--f-head);font-weight:800;font-size:38px;line-height:1.1;margin:0;color:#fff;letter-spacing:-.01em}
+.rkh-sub{margin:0;max-width:56ch;font-size:14.5px;line-height:1.5;color:rgba(255,255,255,.78)}
+.rkh-foot{display:grid;grid-template-columns:repeat(4,1fr);background:rgba(10,17,15,.5);border-top:1px solid rgba(255,255,255,.1);margin:auto -26px 0;position:relative}
+.rkh-kpi{padding:13px 20px;border-left:1px solid rgba(255,255,255,.1);min-width:0}
+.rkh-kpi:first-child{border-left:0}
+.rkh-kl{font-size:11.5px;color:rgba(255,255,255,.6)}
+.rkh-kv{font-family:var(--f-head);font-weight:700;font-size:23px;line-height:1.25;color:#fff;font-variant-numeric:tabular-nums}
+.rkh-kv small{font-size:12px;font-weight:500;margin-left:4px;color:rgba(255,255,255,.6)}
+.rkh-kv.rkh-up{color:#8fe9db}.rkh-kv.rkh-dn{color:#ff9d8a}
+@media (max-width:720px){.rkh-hero h1.rkh-title{font-size:28px}.rkh-body{padding:18px 16px 0}.rkh-foot{grid-template-columns:repeat(2,1fr);margin:auto -16px 0}.rkh-kpi:nth-child(odd){border-left:0}.rkh-kpi:nth-child(n+3){border-top:1px solid rgba(255,255,255,.1)}}
 </style>
 
 <div class="bg" aria-hidden="true"></div>
@@ -5975,9 +5993,28 @@ function rcSerah(){
   return root;
 }
 
+/* Hero foto modul Reklamasi. Ganti RK_HERO_IMG untuk foto lain. Semua kelas berawalan rkh-. */
+var RK_HERO_IMG='https://upload.wikimedia.org/wikipedia/commons/thumb/4/41/Mount_Polley_Revegetation.jpg/1600px-Mount_Polley_Revegetation.jpg';
+function rcHero(tab){
+  var R=S.reklamasi||[],bk=rcSum(R,'bukaan'),rn=rcSum(R,'rencana'),rl=rcSum(R,'realisasi'),sel=rl-rn;
+  var cur=RC_TABS.filter(function(t){return t[0]===tab})[0]||RC_TABS[0];
+  function kpi(l,v,cls){return h('div',{class:'rkh-kpi'},h('div',{class:'rkh-kl',text:l}),h('div',{class:'rkh-kv'+(cls?' '+cls:'')},v,h('small',{text:'ha'})))}
+  return h('section',{class:'rkh-hero'},
+    h('div',{class:'rkh-ph',style:"background-image:url('"+RK_HERO_IMG+"'),linear-gradient(135deg,#1d2e23,#3a4a2c)"}),
+    h('div',{class:'rkh-shade'}),
+    h('div',{class:'rkh-body'},
+      h('div',{class:'rkh-crumb',text:'Reklamasi & Pascatambang \u203A '+cur[1]}),
+      h('div',{class:'rkh-eyebrow',text:'SITE '+(coName()||'\u2014')+' \u00B7 PERIODE '+new Date().getFullYear()}),
+      h('h1',{class:'rkh-title',text:'Reklamasi & Pascatambang'}),
+      h('p',{class:'rkh-sub',text:'Kemajuan penataan lahan, revegetasi, dan pemenuhan kewajiban \u2014 satu register untuk RKAB & RKL-RPL.'}),
+      h('div',{class:'rkh-foot'},
+        kpi('Bukaan lahan',nf(bk)),kpi('Target periode',nf(rn)),kpi('Terealisasi',nf(rl)),
+        kpi('Selisih dari target',(sel>0?'+':'')+nf(sel),sel>=0?'rkh-up':'rkh-dn'))));
+}
+
 function rcView(){
   var tab=ui.rc||'dashboard',root=h('div',{style:'display:flex;flex-direction:column;gap:16px'});
-  root.append(head('Reklamasi dan pascatambang','Rencana dan realisasi per area, dashboard statistik, pemantauan revegetasi, serta jaminan reklamasi dan pascatambang.'));
+  root.append(rcHero(tab));
   root.append(rcTabs(tab));
   var cur=RC_TABS.filter(function(t){return t[0]===tab})[0]||RC_TABS[0];
   root.append(cur[2]());
