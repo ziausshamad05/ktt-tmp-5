@@ -5366,6 +5366,26 @@ CFG.revegetasi={key:'revegetasi',add:'Catat pemantauan',empty:'Belum ada pemanta
    {l:'Tingkat hidup',r:function(r){var v=rcSurv(r);return v==null?'—':badge(hseNum(v,1)+'%',rcTone(v,RC_REV_TGT))}},
    {l:'Tinggi',r:function(r){return r.tinggi==null?'—':nf(r.tinggi)+' cm'}},
    {l:'Kondisi',r:function(r){return badge(r.kondisi||'—',r.kondisi==='Baik'?'good':r.kondisi==='Gagal'?'crit':'warn')}}]};
+CFG.pelihara={key:'pelihara',add:'Catat pemeliharaan',empty:'Belum ada pemeliharaan tercatat.',title:'Pemeliharaan',
+  fields:[
+   {k:'tanggal',l:'Tanggal',t:'date',req:1},
+   {k:'area',l:'Area',t:'text',req:1},
+   {k:'tanaman',l:'Tanaman',t:'text'},
+   {k:'jenis',l:'Jenis',t:'select',req:1,o:['Penyulaman','Pemupukan','Pengendalian gulma','Pengendalian hama']},
+   {k:'jumlah',l:'Jumlah',t:'number'},
+   {k:'biaya',l:'Biaya (Rp)',t:'number'},
+   {k:'pic',l:'Penanggung jawab',t:'text'},
+   {k:'catatan',l:'Catatan',t:'area'}],
+  defaults:{tanggal:isoOf(TODAY)},
+  filter:{k:'jenis',all:'Semua jenis'},
+  sort:function(a,b){return String(b.tanggal||'').localeCompare(String(a.tanggal||''))},
+  cols:[
+   {l:'Tanggal',r:function(r){return fmt(r.tanggal)}},
+   {l:'Area',r:function(r){return r.area||'—'}},
+   {l:'Jenis',r:function(r){return r.jenis?badge(r.jenis,'info'):'—'}},
+   {l:'Tanaman',r:function(r){return r.tanaman||'—'}},
+   {l:'Jumlah',r:function(r){return r.jumlah==null||r.jumlah===''?'—':nf(r.jumlah)}},
+   {l:'PIC',r:function(r){return r.pic||'—'}}]};
 function rcSurv(r){var d=rcN(r.ditanam);return d>0?Math.round(Math.min(rcN(r.hidup),d)/d*1000)/10:null}
 function rcLatest(list){
   var m={};list.slice().sort(function(a,b){return String(a.tanggal||'').localeCompare(String(b.tanggal||''))}).forEach(function(r){m[r.area||'—']=r});
@@ -5627,6 +5647,20 @@ function rcRev(){
       h('select',{'aria-label':'Area',onchange:function(e){ui.rva=e.target.value;paint()}},areas.map(function(a){return h('option',{value:a,selected:a===sel},a)})))):null,
     hist.length?rcTrend(hist):h('p',{class:'empty',text:'Belum ada data untuk digambar.'})));
   root.append(panel('Catatan pemantauan','Tingkat hidup = pokok hidup ÷ pokok ditanam. Target '+RC_REV_TGT+'% adalah acuan internal, sesuaikan dengan kriteria keberhasilan pada dokumen rencana reklamasi yang disetujui.',listView('revegetasi')));
+  return root;
+}
+
+/* ---- tab: pemeliharaan ---- */
+function rcPelihara(){
+  var L=S.pelihara||[],ym=isoOf(TODAY).slice(0,7),mo=L.filter(function(r){return String(r.tanggal||'').slice(0,7)===ym}).length,cnt={},top=null;
+  L.forEach(function(r){if(r.jenis)cnt[r.jenis]=(cnt[r.jenis]||0)+1});
+  Object.keys(cnt).forEach(function(k){if(top==null||cnt[k]>cnt[top])top=k});
+  var root=h('div',{style:'display:flex;flex-direction:column;gap:16px'});
+  root.append(h('div',{class:'grid'},
+    kpi('Total kegiatan',String(L.length),'Seluruh catatan pemeliharaan'),
+    kpi('Kegiatan bulan ini',String(mo),'Bulan berjalan',mo?'info':''),
+    kpi('Jenis terbanyak',top||'—',top?cnt[top]+' kegiatan':'Belum ada data')));
+  root.append(panel('Catatan pemeliharaan','Riwayat penyulaman, pemupukan, dan pengendalian gulma/hama per area.',listView('pelihara')));
   return root;
 }
 
@@ -6611,7 +6645,7 @@ RC_DASH.push(function(){
     h('div',{class:'toolbar',style:'margin:12px 0 0'},rcGo('giat','Kegiatan lapangan'),rcGo('tanah','Tanah pucuk dan bibit'),rcGo('erosi','Pengendali erosi'),rcGo('dok','Dokumen dan laporan')));
 });
 
-RC_TABS=[['dashboard','Dashboard',function(){return rcDash()}],['rencana','Rencana vs realisasi',function(){return rcPlan()}],['giat','Kegiatan lapangan',rcGiat],['revegetasi','Revegetasi',function(){return rcRev()}],
+RC_TABS=[['dashboard','Dashboard',function(){return rcDash()}],['rencana','Rencana vs realisasi',function(){return rcPlan()}],['giat','Kegiatan lapangan',rcGiat],['revegetasi','Revegetasi',function(){return rcRev()}],['pelihara','Pemeliharaan',function(){return rcPelihara()}],
   ['tanah','Tanah pucuk dan bibit',rcTanah],['erosi','Pengendali erosi',rcErosi],['pasca','Evaluasi dan pascatambang',rcPasca],['jaminan','Jaminan',function(){return rcJam()}],['dok','Dokumen dan laporan',rcDok]];
 
 /* ===== navigasi dengan toggle: ponsel = buka/tutup, desktop = ciutkan ke ikon, grup bisa dilipat ===== */
