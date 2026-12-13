@@ -5316,7 +5316,7 @@ CFG.reklamasi={key:'reklamasi',add:'Tambah area',empty:'Belum ada area reklamasi
    {k:'tahap',l:'Tahap saat ini',t:'select',o:RC_TAHAP},
    {k:'tahun',l:'Tahun rencana',t:'number',min:2000,max:2100},
    {k:'bukaan',l:'Luas bukaan lahan (ha)',t:'number',min:0},
-   {k:'kategori',l:'Kategori penggunaan lahan (ESDM)',t:'select',req:1,o:REX_KAT},
+   {k:'kategori',l:'Kategori penggunaan lahan (ESDM)',t:'select',o:REX_KAT},
    {k:'kawasan',l:'Status kawasan',t:'select',o:REX_KAW},
    {k:'triwulan',l:'Triwulan',t:'select',o:REX_TW},
    {k:'rencana',l:'Rencana reklamasi (ha)',t:'number',req:1,min:0},
@@ -7024,10 +7024,18 @@ function rexData(Y,T){
     {title:'Penilaian keberhasilan tahun '+Y,heads:['Area','Skor penataan','Skor revegetasi','Skor akhir','Total','Status'],kinds:['t','n','n','n','n','t'],rows:nr}]});
   return d;
 }
+function rexQuality(Y){
+  var o={tw:[],kat:[],kaw:[]};
+  (S.reklamasi||[]).forEach(function(r){if(rcN(r.tahun)!==Number(Y))return;var n=r.area||'(tanpa nama)';
+    if(REX_ROM.indexOf(String(r.triwulan||'').toUpperCase())<0)o.tw.push(n);
+    if(REX_KAT.indexOf(r.kategori)<0)o.kat.push(n);
+    if(REX_KAW.indexOf(r.kawasan)<0)o.kaw.push(n)});
+  return o;
+}
 function rexFmt(v,k){
   if(v===''||v==null)return '';
   if(k==='ha')return Number(v).toLocaleString('id-ID',{minimumFractionDigits:2,maximumFractionDigits:2});
-  if(k==='rp')return rcRp(v);
+  if(k==='rp')return 'Rp '+Math.round(Number(v)||0).toLocaleString('id-ID');
   if(k==='pct')return Math.round(Number(v))+'%';
   if(k==='n')return nf(v);
   return String(v);
@@ -7043,10 +7051,10 @@ function rexSel(){ui.rexS=ui.rexS||{};REX_SEC.forEach(function(s){if(ui.rexS[s[0
 function rexPick(){var D=rexData(ui.rexY||rexYears()[0],ui.rexT||4),sel=rexSel();D.sections=D.sections.filter(function(s){return sel[s.key]});return D}
 function rexSheetName(key,used){var n=REX_SHEET[key].slice(0,31);while(used[n])n=n.slice(0,30)+'_';used[n]=1;return n}
 function rexSheetRows(D,sec,H){
-  var a=[[H.co],[H.judul],['Dicetak: '+H.tgl],['Bagian: '+sec.name],[]];
+  var a=[[H.co],[H.judul],['Dicetak: '+H.tgl],['Bagian: '+sec.name],[]];a.rp=[];
   sec.tables.forEach(function(t){
     a.push([t.title]);a.push(t.heads.slice());
-    t.rows.forEach(function(r){a.push(r.t==='grp'?[r.c[0]]:r.c.map(function(v,i){return rexXVal(v,t.kinds[i])}))});
+    t.rows.forEach(function(r){if(r.t!=='grp')t.kinds.forEach(function(k,i){if(k==='rp')a.rp.push([a.length,i])});a.push(r.t==='grp'?[r.c[0]]:r.c.map(function(v,i){return rexXVal(v,t.kinds[i])}))});
     a.push([]);
   });
   return a;
@@ -7060,6 +7068,7 @@ function rexDownload(){
       var rows=rexSheetRows(D,sec,H),ws=X.utils.aoa_to_sheet(rows),w=[{wch:52}],mx=0;
       rows.forEach(function(r){mx=Math.max(mx,r.length)});
       for(var i=1;i<mx;i++)w.push({wch:18});
+      (rows.rp||[]).forEach(function(rc){var c=ws[X.utils.encode_cell({r:rc[0],c:rc[1]})];if(c&&typeof c.v==='number')c.z='#,##0'});
       ws['!cols']=w;X.utils.book_append_sheet(wb,ws,rexSheetName(sec.key,used));
     });
     var out=X.write(wb,{bookType:'xlsx',type:'array'});
@@ -7103,6 +7112,14 @@ function rcEkspor(){
     h('div',{style:'display:flex;flex-wrap:wrap;gap:8px;margin-top:12px'},
       h('button',{type:'button',class:'btn primary',onclick:rexDownload},'Unduh Excel (.xlsx)'),
       h('button',{type:'button',class:'btn',onclick:rexPrint},'Cetak / Simpan PDF'))));
+  var Q=rexQuality(ui.rexY),QT=Q.tw.length+Q.kat.length+Q.kaw.length;
+  if(QT){
+    var nm=function(a){var u=a.filter(function(x,i){return a.indexOf(x)===i});return u.slice(0,10).join(', ')+(u.length>10?', dan '+(u.length-10)+' lainnya':'')};
+    root.append(panel('Data belum lengkap','Baris reklamasi tahun '+ui.rexY+' berikut diisi otomatis saat ekspor. Lengkapi di daftar Rencana vs realisasi sebelum laporan disampaikan.',
+      Q.tw.length?h('p',{style:'margin:4px 0'},h('b',{text:'Triwulan kosong/tidak valid ('+Q.tw.length+'), dihitung TW IV: '}),nm(Q.tw)):null,
+      Q.kat.length?h('p',{style:'margin:4px 0'},h('b',{text:'Kategori kosong/tidak valid ('+Q.kat.length+'), dihitung Lainnya: '}),nm(Q.kat)):null,
+      Q.kaw.length?h('p',{style:'margin:4px 0'},h('b',{text:'Kawasan kosong/tidak valid ('+Q.kaw.length+'), dihitung Non-hutan: '}),nm(Q.kaw)):null));
+  }
   var D=rexPick();
   if(!D.sections.length)root.append(h('p',{class:'empty',text:'Pilih minimal satu bagian laporan.'}));
   D.sections.forEach(function(sec){
