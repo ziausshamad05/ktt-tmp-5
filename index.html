@@ -2278,8 +2278,8 @@ SEED.hayati=[
  {id:'hy3',tanggal:'2026-11-08',lokasi:'Bukaan Blok B',lat:-4.659,lng:121.962,kelompok:'Fauna',spesies:'Kadal kebun (Eutropis multifasciata)',jumlah:6,metode:'Transek jalur',petugas:'Petugas Lingkungan',catatan:'Ditemukan di sekitar check dam.',demo:true}
 ];
 SEED.serah=[
- {id:'sr1',nomor_ba:'BA-SRH/001/XII/2026',area:'Jalan akses',tanggal:'2026-12-05',pihak:'Pemerintah Desa setempat',ref_nilai:'n1',ref_jaminan:'j1',status_pencairan:'ditahan',dokumen:'Berita acara penyerahan lahan',pic:'Direktur',catatan:'Menunggu persetujuan pencairan jaminan.',demo:true},
- {id:'sr2',nomor_ba:'BA-SRH/002/XII/2026',area:'Bukaan Blok A',tanggal:'2026-12-10',pihak:'Dinas Kehutanan',ref_nilai:'n2',ref_jaminan:'j1',status_pencairan:'ditahan',dokumen:'Draf berita acara',pic:'Direktur',demo:true}
+ {id:'sr1',nomor_ba:'BA-SRH/001/XII/2026',area:'Jalan akses',tanggal:'2026-12-05',pihak:'Pemerintah Desa setempat',ref_nilai:'n1',ref_jaminan:'j1',status_pencairan:'Ditahan',dokumen:'Berita acara penyerahan lahan',pic:'Direktur',catatan:'Menunggu persetujuan pencairan jaminan.',demo:true},
+ {id:'sr2',nomor_ba:'BA-SRH/002/XII/2026',area:'Bukaan Blok A',tanggal:'2026-12-10',pihak:'Dinas Kehutanan',ref_nilai:'n2',ref_jaminan:'j1',status_pencairan:'Ditahan',dokumen:'Draf berita acara',pic:'Direktur',demo:true}
 ];
 SEED.jadwal=[
  {id:'jd1',jenis:'Penanaman',judul:'Penanaman lanjutan Blok B',tgl_target:'2027-01-20',pengingat:'Ya',wa_nomor:'',status:'Rencana',pic:'Pengawas Lingkungan',catatan:'Awal musim hujan.',demo:true},
@@ -5915,6 +5915,60 @@ function rcJam(){
   return root;
 }
 
+/* ---- tab: serah terima ---- */
+CFG.serah={key:'serah',add:'Catat serah terima',empty:'Belum ada serah terima.',title:'Serah terima',
+  fields:[
+   {k:'nomor_ba',l:'Nomor berita acara',t:'text',req:1},
+   {k:'area',l:'Area',t:'text',req:1},
+   {k:'tanggal',l:'Tanggal',t:'date',req:1},
+   {k:'pihak',l:'Pihak penerima',t:'text'},
+   {k:'ref_nilai',l:'Referensi penilaian (area/tahun)',t:'text'},
+   {k:'ref_jaminan',l:'Referensi jaminan (nomor/ID)',t:'text'},
+   {k:'status_pencairan',l:'Status pencairan jaminan',t:'select',o:['Ditahan','Cair']},
+   {k:'dokumen',l:'Dokumen',t:'text'},
+   {k:'catatan',l:'Catatan',t:'area'}],
+  defaults:{tanggal:isoOf(TODAY),status_pencairan:'Ditahan'},
+  filter:{k:'status_pencairan',all:'Semua status'},
+  sort:function(a,b){return String(b.tanggal||'').localeCompare(String(a.tanggal||''))},
+  cols:[
+   {l:'No. BA',r:function(r){return r.nomor_ba||'—'}},
+   {l:'Area',r:function(r){return r.area||'—'}},
+   {l:'Tanggal',r:function(r){return fmt(r.tanggal)}},
+   {l:'Pihak',r:function(r){return r.pihak||'—'}},
+   {l:'Status pencairan',r:function(r){return r.status_pencairan?badge(r.status_pencairan,r.status_pencairan==='Cair'?'good':'warn'):'—'}}]};
+/* penilaian terbaru (tahun terbesar) untuk area yang sama; null bila belum ada */
+function rcSerahNilai(area){
+  var k=String(area||'').replace(/\s+/g,' ').trim().toLowerCase();
+  if(!k)return null;
+  var m=(S.nilai||[]).filter(function(r){return String(r.area||'').replace(/\s+/g,' ').trim().toLowerCase()===k});
+  m.sort(function(a,b){return rcN(b.tahun)-rcN(a.tahun)});
+  return m[0]||null;
+}
+function rcSerahLulus(area){var n=rcSerahNilai(area);return !!n&&nilaiLulus(n)}
+/* guard: status pencairan 'Cair' hanya bila penilaian area sudah lulus; koleksi lain tidak tersentuh */
+var SR_SAVE=save;
+save=async function(c,id,data){
+  if(c==='serah'&&data&&data.status_pencairan==='Cair'&&!rcSerahLulus(data.area)){
+    var msg='Pencairan hanya untuk penilaian yang sudah Lulus (≥'+RC_NILAI_TGT+'%)';
+    toast(msg);throw new Error(msg);
+  }
+  return SR_SAVE(c,id,data);
+};
+function rcSerah(){
+  var L=S.serah||[],cair=L.filter(function(r){return r.status_pencairan==='Cair'}).length,
+    root=h('div',{style:'display:flex;flex-direction:column;gap:16px'});
+  root.append(h('div',{class:'grid'},
+    kpi('Total serah terima',String(L.length),'Berita acara tercatat'),
+    kpi('Sudah cair',String(cair),'Jaminan sudah dicairkan',cair?'good':''),
+    kpi('Ditahan',String(L.length-cair),'Menunggu penilaian lulus',L.length-cair?'warn':'')));
+  root.append(panel('Status keterkaitan','Pencairan jaminan hanya dapat dicatat Cair bila penilaian area terkait sudah Lulus.',L.length?h('ul',{class:'plain'},L.slice().sort(CFG.serah.sort).map(function(r){
+    var n=rcSerahNilai(r.area),ok=!!n&&nilaiLulus(n);
+    return h('li',null,h('b',{text:(r.area||'—')+' '}),badge(r.status_pencairan||'—',r.status_pencairan==='Cair'?'good':'warn'),' ',
+      badge(n?(ok?'Penilaian Lulus':'Penilaian Belum lulus'):'Belum ada penilaian',ok?'good':'warn'))})):h('p',{class:'empty',text:'Belum ada serah terima.'})));
+  root.append(panel('Daftar serah terima','Berita acara serah terima lahan dan status pencairan jaminan.',listView('serah')));
+  return root;
+}
+
 function rcView(){
   var tab=ui.rc||'dashboard',root=h('div',{style:'display:flex;flex-direction:column;gap:16px'});
   root.append(head('Reklamasi dan pascatambang','Rencana dan realisasi per area, dashboard statistik, pemantauan revegetasi, serta jaminan reklamasi dan pascatambang.'));
@@ -6877,7 +6931,7 @@ RC_DASH.push(function(){
 
 RC_TABS=[['dashboard','Dashboard',function(){return rcDash()}],['rencana','Rencana vs realisasi',function(){return rcPlan()}],['giat','Kegiatan lapangan',rcGiat],['revegetasi','Revegetasi',function(){return rcRev()}],['pelihara','Pemeliharaan',function(){return rcPelihara()}],
   ['petak','Petak ukur',rcPetak],['nilai','Penilaian keberhasilan',rcNilai],['biaya','Biaya reklamasi',rcBiaya],['semai','Produksi bibit',rcSemai],['peruntukan','Peruntukan lahan',rcPeruntukan],['hayati','Keanekaragaman hayati',rcHayati],['aat','Air asam tambang',rcAat],['jadwal','Jadwal & pengingat',rcJadwal],
-  ['tanah','Tanah pucuk dan bibit',rcTanah],['erosi','Pengendali erosi',rcErosi],['pasca','Evaluasi dan pascatambang',rcPasca],['jaminan','Jaminan',function(){return rcJam()}],['dok','Dokumen dan laporan',rcDok]];
+  ['tanah','Tanah pucuk dan bibit',rcTanah],['erosi','Pengendali erosi',rcErosi],['pasca','Evaluasi dan pascatambang',rcPasca],['jaminan','Jaminan',function(){return rcJam()}],['serah','Serah terima',function(){return rcSerah()}],['dok','Dokumen dan laporan',rcDok]];
 
 /* ===== navigasi dengan toggle: ponsel = buka/tutup, desktop = ciutkan ke ikon, grup bisa dilipat ===== */
 var NV={rail:false,fold:{},open:false,last:null},NVB=false;
@@ -14223,7 +14277,7 @@ async function demoFill(){
    memberi tag kontraktor, dan mengubah edit menjadi permohonan persetujuan KTT. */
 var PR_L={direktur:'Direktur Utama',ktt:'KTT',hse:'HSE',pjo:'PJO',qaqc:'QAQC',produksi:'Produksi',spv_produksi:'Supervisor Produksi',spv_plant:'Supervisor Plant',admin_gudang:'Admin Gudang'};
 var PR_K3=['insiden','inspeksi','temuan','agenda','inventaris','risiko','jamkerja','minepermit','simper'];
-var PR_RK=['reklamasi','revegetasi','rkgiat','pucuk','bibit','erosi','pasca','rkdok','rkthn','pelihara','petak','semai','peruntukan','hayati','jadwal','aat'];
+var PR_RK=['reklamasi','revegetasi','rkgiat','pucuk','bibit','erosi','pasca','rkdok','rkthn','pelihara','petak','semai','peruntukan','hayati','jadwal','aat','serah'];
 var PR_TAG=PR_K3.concat(PR_RK,['personel','kdok']);
 var PR_MENU={
   hse:['kpi','setuju','k3','risiko','sop','inspeksi','temuan','agenda','inventaris','ptw','permit','reklamasi','surat','setelan','panduan'],
