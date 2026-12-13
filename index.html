@@ -6330,35 +6330,46 @@ CFG.bibit={key:'bibit',add:'Catat bibit',empty:'Belum ada catatan bibit.',title:
    {k:'tanggal',l:'Tanggal',t:'date',req:1},
    {k:'tanaman',l:'Jenis tanaman',t:'text',req:1},
    {k:'arus',l:'Jenis mutasi',t:'select',req:1,o:['Masuk (persemaian atau pembelian)','Keluar (ditanam)','Afkir atau mati']},
-   {k:'jumlah',l:'Jumlah (batang)',t:'number',req:1,min:0},
+   {k:'jumlah',l:'Jumlah',t:'number',req:1,min:0},
+   {k:'satuan',l:'Satuan',t:'select',req:1,o:['batang','kg']},
    {k:'tujuan',l:'Sumber atau area tujuan',t:'text'},
    {k:'catatan',l:'Catatan',t:'area'}],
-  defaults:{tanggal:isoOf(TODAY)},
+  defaults:{tanggal:isoOf(TODAY),satuan:'batang'},
   filter:{k:'arus',all:'Semua mutasi'},
   sort:function(a,b){return String(b.tanggal||'').localeCompare(String(a.tanggal||''))},
   cols:[
    {l:'Tanggal',r:function(r){return fmt(r.tanggal)}},
    {l:'Tanaman',r:function(r){return r.tanaman||'—'}},
    {l:'Mutasi',r:function(r){return badge(r.arus||'—',/^Masuk/.test(r.arus||'')?'good':/^Keluar/.test(r.arus||'')?'info':'warn')}},
-   {l:'Jumlah',r:function(r){return nf(r.jumlah)}},
+   {l:'Jumlah',r:function(r){return nf(r.jumlah)+' '+rcBbSat(r)}},
    {l:'Sumber atau tujuan',r:function(r){return r.tujuan||'—'}}]};
+/* satuan bibit: catatan lama tanpa satuan dianggap batang; kg (benih) tidak pernah dijumlah dengan batang */
+function rcBbSat(r){return r&&r.satuan==='kg'?'kg':'batang'}
+function rcBbBatang(){return S.bibit.filter(function(r){return rcBbSat(r)==='batang'})}
+function rcBenihKg(){
+  var m={};S.bibit.forEach(function(r){if(rcBbSat(r)!=='kg')return;var k=r.tanaman||'—',x=m[k]=m[k]||{t:k,in:0,out:0,bad:0},n=rcN(r.jumlah);
+    if(/^Masuk/.test(r.arus||''))x.in+=n;else if(/^Keluar/.test(r.arus||''))x.out+=n;else x.bad+=n});
+  return Object.keys(m).map(function(k){var x=m[k];x.saldo=x.in-x.out-x.bad;return x});
+}
 function rcBibitStok(){
-  var m={};S.bibit.forEach(function(r){var k=r.tanaman||'—',x=m[k]=m[k]||{t:k,in:0,out:0,bad:0},n=rcN(r.jumlah);
+  var m={};rcBbBatang().forEach(function(r){var k=r.tanaman||'—',x=m[k]=m[k]||{t:k,in:0,out:0,bad:0},n=rcN(r.jumlah);
     if(/^Masuk/.test(r.arus||''))x.in+=n;else if(/^Keluar/.test(r.arus||''))x.out+=n;else x.bad+=n});
   return Object.keys(m).map(function(k){var x=m[k];x.saldo=x.in-x.out-x.bad;return x});
 }
 function rcTanah(){
-  var ps=rcPucukStat(),bs=rcBibitStok(),sal=bs.reduce(function(a,x){return a+x.saldo},0),root=h('div',{style:'display:flex;flex-direction:column;gap:16px'});
+  var ps=rcPucukStat(),bs=rcBibitStok(),kg=rcBenihKg(),kgSal=kg.reduce(function(a,x){return a+x.saldo},0),sal=bs.reduce(function(a,x){return a+x.saldo},0),root=h('div',{style:'display:flex;flex-direction:column;gap:16px'});
   root.append(h('div',{class:'grid'},
     kpi('Tanah pucuk dikupas',nf(ps.up)+' m³','Seluruh catatan'),
     kpi('Tanah pucuk ditebar',nf(ps.sp)+' m³','Seluruh catatan','good'),
     kpi('Saldo stockpile',nf(ps.saldo)+' m³','Dikupas dikurangi ditebar',ps.saldo<0?'crit':ps.saldo>0?'info':''),
     kpi('Stok bibit',nf(sal)+' batang','Masuk dikurangi ditanam dan afkir',sal<0?'crit':sal>0?'info':''),
-    kpi('Bibit ditanam',nf(rcSum(S.bibit.filter(function(r){return /^Keluar/.test(r.arus||'')}),'jumlah'))+' batang','Seluruh catatan','good')));
+    kpi('Bibit ditanam',nf(rcSum(rcBbBatang().filter(function(r){return /^Keluar/.test(r.arus||'')}),'jumlah'))+' batang','Seluruh catatan','good'),
+    kpi('Stok benih',nf(kgSal)+' kg','Benih belum disemai, tidak dihitung sebagai batang',kgSal<0?'crit':kgSal>0?'info':'')));
   root.append(h('div',{class:'grid2'},
     panel('Neraca tanah pucuk','Saldo negatif berarti volume ditebar melebihi yang dikupas, periksa catatan.',h('dl',{class:'kv'},
       h('dt',{text:'Pengupasan'}),h('dd',{text:nf(ps.up)+' m³'}),h('dt',{text:'Penebaran'}),h('dd',{text:nf(ps.sp)+' m³'}),h('dt',{text:'Saldo di stockpile'}),h('dd',{text:nf(ps.saldo)+' m³'}))),
-    panel('Stok bibit per jenis','Masuk dikurangi ditanam dan afkir.',bs.length?rcTable(['Tanaman','Masuk','Ditanam','Afkir','Saldo'],bs.map(function(x){return [x.t,nf(x.in),nf(x.out),nf(x.bad),nf(x.saldo)]})):h('p',{class:'empty',text:'Belum ada catatan bibit.'}))));
+    panel('Stok bibit per jenis','Dalam batang. Masuk dikurangi ditanam dan afkir.',bs.length?rcTable(['Tanaman','Masuk','Ditanam','Afkir','Saldo'],bs.map(function(x){return [x.t,nf(x.in),nf(x.out),nf(x.bad),nf(x.saldo)]})):h('p',{class:'empty',text:'Belum ada catatan bibit dalam batang.'}))));
+  if(kg.length)root.append(panel('Stok benih per jenis (kg)','Benih dicatat dalam kg dan dipisah dari stok bibit batang.',rcTable(['Tanaman','Masuk (kg)','Keluar (kg)','Afkir (kg)','Saldo (kg)'],kg.map(function(x){return [x.t,nf(x.in),nf(x.out),nf(x.bad),nf(x.saldo)]}))));
   root.append(panel('Catatan tanah pucuk','Pengupasan dan penebaran tanah pucuk untuk reklamasi.',listView('pucuk')));
   root.append(panel('Mutasi bibit','Pemasukan dari persemaian atau pembelian, penanaman, dan bibit afkir.',listView('bibit')));
   return root;
@@ -6546,7 +6557,7 @@ RC_DASH.push(function(){
     dk=S.rkdok.filter(function(r){var t=rcDokSt(r).tone;return t==='crit'||t==='warn'}).length;
   return panel('Pendukung reklamasi','Tanah pucuk, bibit, pengendali erosi, pascatambang, dan dokumen.',h('div',{class:'grid'},
     kpi('Saldo tanah pucuk',nf(ps.saldo)+' m³',nf(ps.up)+' dikupas, '+nf(ps.sp)+' ditebar',ps.saldo<0?'crit':''),
-    kpi('Stok bibit',nf(sal)+' batang','Siap tanam',sal<0?'crit':''),
+    kpi('Stok bibit',nf(sal)+' batang',(function(){var k=rcBenihKg().reduce(function(a,x){return a+x.saldo},0);return k?'Siap tanam, ditambah benih '+nf(k)+' kg':'Siap tanam'})(),sal<0?'crit':''),
     kpi('Pengendali erosi',String(S.erosi.length),er?er+' perlu perhatian':'Semua sesuai jadwal',er?'warn':S.erosi.length?'good':''),
     kpi('Pascatambang',pa==null?'—':pa+'%',S.pasca.length+' program',pa==null?'':pa>=80?'good':'info'),
     kpi('Dokumen',String(S.rkdok.length),dk?dk+' perlu perhatian':'Tidak ada yang mendesak',dk?'warn':S.rkdok.length?'good':'')),
