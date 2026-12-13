@@ -2125,9 +2125,9 @@ var SEED={
   {id:'r02',periode:'2026-11',realisasi:0,catatan:'Tidak ada kegiatan produksi.',demo:true}
  ],
  reklamasi:[
-  {id:'k1',area:'Bukaan Blok A',jenis:'Penghijauan (revegetasi)',tahap:'Revegetasi',lat:-4.652,lng:121.948,tahun:2026,bukaan:14,rencana:12,realisasi:8.5,target:'2026-12-31',biaya_rencana:420000000,biaya_real:301000000,pic:'Pengawas Lingkungan',demo:true},
-  {id:'k2',area:'Bukaan Blok B',jenis:'Penghijauan (revegetasi)',tahap:'Revegetasi',lat:-4.659,lng:121.962,tahun:2026,bukaan:11,rencana:9,realisasi:3.2,target:'2026-12-15',biaya_rencana:315000000,biaya_real:110000000,pic:'Pengawas Lingkungan',demo:true},
-  {id:'k3',area:'Jalan akses',jenis:'Penataan permukaan lahan',tahap:'Evaluasi keberhasilan',lat:-4.646,lng:121.955,tahun:2026,bukaan:4,rencana:4,realisasi:4,target:'2026-09-30',biaya_rencana:60000000,biaya_real:58000000,pic:'Pengawas Lingkungan',demo:true}
+  {id:'k1',area:'Bukaan Blok A',jenis:'Penghijauan (revegetasi)',tahap:'Revegetasi',lat:-4.652,lng:121.948,tahun:2026,bukaan:14,rencana:12,realisasi:8.5,target:'2026-12-31',biaya_rencana:420000000,biaya_real:301000000,pic:'Pengawas Lingkungan',kategori:'Area penambangan',kawasan:'HP',triwulan:'IV',demo:true},
+  {id:'k2',area:'Bukaan Blok B',jenis:'Penghijauan (revegetasi)',tahap:'Revegetasi',lat:-4.659,lng:121.962,tahun:2026,bukaan:11,rencana:9,realisasi:3.2,target:'2026-12-15',biaya_rencana:315000000,biaya_real:110000000,pic:'Pengawas Lingkungan',kategori:'Timbunan tanah pucuk',kawasan:'HL',triwulan:'IV',demo:true},
+  {id:'k3',area:'Jalan akses',jenis:'Penataan permukaan lahan',tahap:'Evaluasi keberhasilan',lat:-4.646,lng:121.955,tahun:2026,bukaan:4,rencana:4,realisasi:4,target:'2026-09-30',biaya_rencana:60000000,biaya_real:58000000,pic:'Pengawas Lingkungan',kategori:'Jalan tambang',kawasan:'non-hutan',triwulan:'III',demo:true}
  ],
  laporan:[
   {id:'tw-2026-1',tahun:2026,tw:1,status:'Disusun',ob:0,jual:0,biaya:0,tk:0,k3:0,ppm:0,pnbp:0,bab_0:'Terisi',bab_1:'Nihil',bab_2:'Nihil',bab_3:'Nihil',bab_4:'Nihil',bab_5:'Nihil',bab_6:'Nihil',bab_7:'Nihil',bab_8:'Nihil',bab_9:'Nihil',bab_10:'Nihil',bab_11:'Nihil',bab_12:'Nihil',catatan:'Disusun dari Laporan Berkala Triwulan I 2026 (bertanggal 22 Oktober 2026): belum ada kegiatan operasional penambangan. Tanda terima penyampaian belum dicatat.'}
@@ -2224,13 +2224,13 @@ SEED.pucuk=[
  {id:'t4',tanggal:'2026-06-15',aktivitas:'Penebaran tanah pucuk',volume:3100,lokasi:'Bukaan Blok B',tebal:30,demo:true}
 ];
 SEED.bibit=[
- {id:'b1',tanggal:'2026-06-20',tanaman:'Sengon',arus:'Masuk (persemaian atau pembelian)',jumlah:2500,tujuan:'Persemaian SSU',demo:true},
- {id:'b2',tanggal:'2026-07-08',tanaman:'Sengon',arus:'Keluar (ditanam)',jumlah:1200,tujuan:'Bukaan Blok A',demo:true},
- {id:'b3',tanggal:'2026-08-25',tanaman:'Trembesi',arus:'Masuk (persemaian atau pembelian)',jumlah:500,tujuan:'Pembelian',demo:true},
- {id:'b4',tanggal:'2026-09-02',tanaman:'Sengon',arus:'Keluar (ditanam)',jumlah:550,tujuan:'Bukaan Blok B',demo:true},
- {id:'b5',tanggal:'2026-09-02',tanaman:'Trembesi',arus:'Keluar (ditanam)',jumlah:250,tujuan:'Bukaan Blok B',demo:true},
- {id:'b6',tanggal:'2026-11-06',tanaman:'Sengon',arus:'Keluar (ditanam)',jumlah:150,tujuan:'Penyulaman Blok B',demo:true},
- {id:'b7',tanggal:'2026-10-05',tanaman:'Sengon',arus:'Afkir atau mati',jumlah:60,tujuan:'Persemaian SSU',demo:true}
+ {id:'b1',tanggal:'2026-06-20',tanaman:'Sengon',arus:'Masuk (persemaian atau pembelian)',jumlah:2500,tujuan:'Persemaian SSU',tahap:'siap',kapasitas:5000,demo:true},
+ {id:'b2',tanggal:'2026-07-08',tanaman:'Sengon',arus:'Keluar (ditanam)',jumlah:1200,tujuan:'Bukaan Blok A',tahap:'siap',kapasitas:5000,demo:true},
+ {id:'b3',tanggal:'2026-08-25',tanaman:'Trembesi',arus:'Masuk (persemaian atau pembelian)',jumlah:500,tujuan:'Pembelian',tahap:'sapih',kapasitas:5000,demo:true},
+ {id:'b4',tanggal:'2026-09-02',tanaman:'Sengon',arus:'Keluar (ditanam)',jumlah:550,tujuan:'Bukaan Blok B',tahap:'siap',kapasitas:5000,demo:true},
+ {id:'b5',tanggal:'2026-09-02',tanaman:'Trembesi',arus:'Keluar (ditanam)',jumlah:250,tujuan:'Bukaan Blok B',tahap:'siap',kapasitas:5000,demo:true},
+ {id:'b6',tanggal:'2026-11-06',tanaman:'Sengon',arus:'Keluar (ditanam)',jumlah:150,tujuan:'Penyulaman Blok B',tahap:'siap',kapasitas:5000,demo:true},
+ {id:'b7',tanggal:'2026-10-05',tanaman:'Sengon',arus:'Afkir atau mati',jumlah:60,tujuan:'Persemaian SSU',tahap:'semai',kapasitas:5000,demo:true}
 ];
 SEED.erosi=[
  {id:'e1',nama:'Kolam sedimen KS-1',jenis:'Kolam sedimen',area:'Bukaan Blok A',lokasi:'Kaki lereng Blok A',kondisi:'Baik',terisi:72,terakhir:'2026-10-30',frekuensi:'Bulanan',catatan:'Sedimen mendekati batas, jadwalkan pengerukan.',demo:true},
@@ -2247,6 +2247,53 @@ SEED.rkdok=[
  {id:'d1',jenis:'Rencana reklamasi',judul:'Rencana reklamasi tahap operasi produksi',nomor:'',terbit:'',berlaku:'',status:'Draf',catatan:'Lengkapi nomor persetujuan dan masa berlaku.',demo:true},
  {id:'d2',jenis:'Rencana pascatambang',judul:'Rencana pascatambang',status:'Diajukan',tenggat:'2026-12-10',catatan:'Menunggu persetujuan.',demo:true},
  {id:'d3',jenis:'Laporan pelaksanaan reklamasi',judul:'Laporan pelaksanaan reklamasi 2026',status:'Draf',tenggat:'2027-01-31',demo:true}
+];
+SEED.pelihara=[
+ {id:'pl1',tanggal:'2026-10-22',area:'Bukaan Blok A',tanaman:'Sengon',jenis:'pemupukan',jumlah:1056,biaya:12500000,pic:'Pengawas Lingkungan',catatan:'Pupuk NPK dosis dasar.',demo:true},
+ {id:'pl2',tanggal:'2026-11-06',area:'Bukaan Blok B',tanaman:'Sengon dan Trembesi',jenis:'penyulaman',jumlah:150,biaya:9500000,pic:'Pengawas Lingkungan',catatan:'Penyulaman bibit yang mati.',demo:true},
+ {id:'pl3',tanggal:'2026-11-18',area:'Bukaan Blok A',tanaman:'Sengon',jenis:'gulma',jumlah:8.5,biaya:6800000,pic:'Pengawas Lingkungan',catatan:'Penyiangan manual, satuan hektare.',demo:true}
+];
+SEED.nilai=[
+ {id:'n1',tahun:2026,area:'Jalan akses',skor_penataan:88,skor_revegetasi:80,skor_akhir:84,total:84,status:'lulus',penilai:'Tim penilai internal',tanggal:'2026-11-20',catatan:'Memenuhi kriteria keberhasilan penataan lahan.',demo:true},
+ {id:'n2',tahun:2026,area:'Bukaan Blok A',skor_penataan:82,skor_revegetasi:61,skor_akhir:71,total:71,status:'belum',penilai:'Tim penilai internal',tanggal:'2026-11-20',catatan:'Tutupan tajuk belum mencapai target.',demo:true}
+];
+SEED.petak=[
+ {id:'pk1',kode:'PU-A1',lokasi:'Bukaan Blok A',lat:-4.652,lng:121.948,luas:0.04,tanggal:'2026-10-28',tinggi_rata:110,diameter:2.4,tutupan:70,hidup:90,tanaman:'Sengon',pic:'Pengawas Lingkungan',catatan:'Petak ukur 20 x 20 m.',demo:true},
+ {id:'pk2',kode:'PU-A2',lokasi:'Bukaan Blok A',lat:-4.653,lng:121.95,luas:0.04,tanggal:'2026-10-28',tinggi_rata:104,diameter:2.2,tutupan:66,hidup:88,tanaman:'Sengon',pic:'Pengawas Lingkungan',demo:true},
+ {id:'pk3',kode:'PU-B1',lokasi:'Bukaan Blok B',lat:-4.659,lng:121.962,luas:0.04,tanggal:'2026-11-05',tinggi_rata:48,diameter:1.1,tutupan:41,hidup:76,tanaman:'Sengon dan Trembesi',pic:'Pengawas Lingkungan',catatan:'Perlu penyulaman lanjutan.',demo:true}
+];
+SEED.semai=[
+ {id:'sm1',tanggal:'2026-09-10',tanaman:'Sengon',tahap:'semai',jumlah:1800,lokasi:'Persemaian SSU',pic:'Pengawas Lingkungan',demo:true},
+ {id:'sm2',tanggal:'2026-10-15',tanaman:'Trembesi',tahap:'sapih',jumlah:900,lokasi:'Persemaian SSU',pic:'Pengawas Lingkungan',demo:true},
+ {id:'sm3',tanggal:'2026-11-12',tanaman:'Sengon',tahap:'siap',jumlah:1500,lokasi:'Persemaian SSU',pic:'Pengawas Lingkungan',demo:true}
+];
+SEED.peruntukan=[
+ {id:'pr1',blok:'Bukaan Blok A',rencana:'hutan',realisasi:'hutan',luas:14,tahun:2026,status:'Sesuai rencana',pic:'Pengawas Lingkungan',catatan:'Revegetasi dengan sengon.',demo:true},
+ {id:'pr2',blok:'Bukaan Blok B',rencana:'kebun',realisasi:'hutan',luas:11,tahun:2026,status:'Perlu kajian',pic:'Pengawas Lingkungan',catatan:'Realisasi berbeda dari rencana, perlu persetujuan.',demo:true},
+ {id:'pr3',blok:'Kolam sedimen KS-1',rencana:'wisata',realisasi:'wisata',luas:1.2,tahun:2027,status:'Rencana',pic:'Pengawas Lingkungan',demo:true}
+];
+SEED.hayati=[
+ {id:'hy1',tanggal:'2026-10-30',lokasi:'Bukaan Blok A',lat:-4.652,lng:121.948,kelompok:'flora',spesies:'Alang-alang (Imperata cylindrica)',jumlah:35,metode:'Plot 1 x 1 m',petugas:'Petugas Lingkungan',catatan:'Pioner pada lahan revegetasi.',demo:true},
+ {id:'hy2',tanggal:'2026-10-30',lokasi:'Bukaan Blok A',lat:-4.653,lng:121.949,kelompok:'fauna',spesies:'Burung cabai (Dicaeum sp.)',jumlah:4,metode:'Pengamatan titik hitung',petugas:'Petugas Lingkungan',demo:true},
+ {id:'hy3',tanggal:'2026-11-08',lokasi:'Bukaan Blok B',lat:-4.659,lng:121.962,kelompok:'fauna',spesies:'Kadal kebun (Eutropis multifasciata)',jumlah:6,metode:'Transek jalur',petugas:'Petugas Lingkungan',catatan:'Ditemukan di sekitar check dam.',demo:true}
+];
+SEED.serah=[
+ {id:'sr1',nomor_ba:'BA-SRH/001/XII/2026',area:'Jalan akses',tanggal:'2026-12-05',pihak:'Pemerintah Desa setempat',ref_nilai:'n1',ref_jaminan:'j1',status_pencairan:'ditahan',dokumen:'Berita acara penyerahan lahan',pic:'Direktur',catatan:'Menunggu persetujuan pencairan jaminan.',demo:true},
+ {id:'sr2',nomor_ba:'BA-SRH/002/XII/2026',area:'Bukaan Blok A',tanggal:'2026-12-10',pihak:'Dinas Kehutanan',ref_nilai:'n2',ref_jaminan:'j1',status_pencairan:'ditahan',dokumen:'Draf berita acara',pic:'Direktur',demo:true}
+];
+SEED.jadwal=[
+ {id:'jd1',jenis:'tanam',judul:'Penanaman lanjutan Blok B',tgl_target:'2027-01-20',pengingat:true,wa_nomor:'',status:'rencana',pic:'Pengawas Lingkungan',catatan:'Awal musim hujan.',demo:true},
+ {id:'jd2',jenis:'pemeliharaan',judul:'Pemupukan Blok A',tgl_target:'2026-12-18',pengingat:true,wa_nomor:'',status:'rencana',pic:'Pengawas Lingkungan',demo:true},
+ {id:'jd3',jenis:'pelaporan',judul:'Laporan pelaksanaan reklamasi 2026',tgl_target:'2027-01-31',pengingat:false,wa_nomor:'',status:'rencana',pic:'Pengawas Lingkungan',catatan:'Tenggat laporan tahunan.',demo:true}
+];
+SEED.biaya=[
+ {id:'bi1',tahun:2026,kelompok:'langsung',komponen:'Penataan lahan',sub:'Pembentukan lahan',rencana:300000000,realisasi:116000000,catatan:'',demo:true},
+ {id:'bi2',tahun:2026,kelompok:'langsung',komponen:'Revegetasi',sub:'Penanaman dan pemeliharaan',rencana:640000000,realisasi:225500000,catatan:'',demo:true},
+ {id:'bi3',tahun:2026,kelompok:'tidak_langsung',komponen:'Supervisi dan administrasi',sub:'Pengawasan lapangan',rencana:85000000,realisasi:40000000,catatan:'',demo:true}
+];
+SEED.aat=[
+ {id:'at1',tanggal:'2026-10-30',lokasi:'Outlet kolam sedimen KS-1',ph_awal:5.4,debit:12,perlakuan:'Penambahan kapur tohor',ph_akhir:7.1,petugas:'Petugas Lingkungan',catatan:'Memenuhi baku mutu.',demo:true},
+ {id:'at2',tanggal:'2026-11-20',lokasi:'Outlet kolam sedimen KS-1',ph_awal:5.8,debit:15,perlakuan:'Penambahan kapur tohor',ph_akhir:7.3,petugas:'Petugas Lingkungan',demo:true}
 ];
 
 SEED.jamkerja=[{id:'jk01',periode:'2026-01',jam:3080,tk:14,catatan:'Personel SSU dan pengamanan di lokasi.',demo:true},{id:'jk02',periode:'2026-02',jam:2800,tk:14,catatan:'Personel SSU dan pengamanan di lokasi.',demo:true},{id:'jk03',periode:'2026-03',jam:3220,tk:14,catatan:'Personel SSU dan pengamanan di lokasi.',demo:true},{id:'jk04',periode:'2026-04',jam:3150,tk:14,catatan:'Personel SSU dan pengamanan di lokasi.',demo:true},{id:'jk05',periode:'2026-05',jam:3300,tk:14,catatan:'Personel SSU dan pengamanan di lokasi.',demo:true},{id:'jk06',periode:'2026-06',jam:3080,tk:14,catatan:'Personel SSU dan pengamanan di lokasi.',demo:true},{id:'jk07',periode:'2026-07',jam:3260,tk:14,catatan:'Personel SSU dan pengamanan di lokasi.',demo:true},{id:'jk08',periode:'2026-08',jam:3320,tk:14,catatan:'Personel SSU dan pengamanan di lokasi.',demo:true},{id:'jk09',periode:'2026-09',jam:3150,tk:14,catatan:'Personel SSU dan pengamanan di lokasi.',demo:true},{id:'jk10',periode:'2026-10',jam:3400,tk:14,catatan:'Personel SSU dan pengamanan di lokasi.',demo:true},{id:'jk11',periode:'2026-11',jam:1800,tk:14,catatan:'Personel SSU dan pengamanan di lokasi.',demo:true}];
@@ -13911,7 +13958,7 @@ async function demoFill(){
    memberi tag kontraktor, dan mengubah edit menjadi permohonan persetujuan KTT. */
 var PR_L={direktur:'Direktur Utama',ktt:'KTT',hse:'HSE',pjo:'PJO',qaqc:'QAQC',produksi:'Produksi',spv_produksi:'Supervisor Produksi',spv_plant:'Supervisor Plant',admin_gudang:'Admin Gudang'};
 var PR_K3=['insiden','inspeksi','temuan','agenda','inventaris','risiko','jamkerja','minepermit','simper'];
-var PR_RK=['reklamasi','revegetasi','rkgiat','pucuk','bibit','erosi','pasca','rkdok','rkthn'];
+var PR_RK=['reklamasi','revegetasi','rkgiat','pucuk','bibit','erosi','pasca','rkdok','rkthn','pelihara','petak','semai','peruntukan','hayati','jadwal','aat'];
 var PR_TAG=PR_K3.concat(PR_RK,['personel','kdok']);
 var PR_MENU={
   hse:['kpi','setuju','k3','risiko','sop','inspeksi','temuan','agenda','inventaris','ptw','permit','reklamasi','surat','setelan','panduan'],
