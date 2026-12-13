@@ -2017,13 +2017,13 @@ input[type=time]:focus,input[type=tel]:focus{border-color:var(--brand);outline:n
 .rkh-hero{position:relative;border-radius:16px;overflow:hidden;isolation:isolate;border:1px solid var(--line-2,rgba(0,0,0,.08));color:#fff}
 .rkh-ph,.rkh-shade{position:absolute;inset:0}
 .rkh-ph{z-index:-2;background:linear-gradient(135deg,#1d2e23,#3a4a2c) center/cover;background-size:cover;background-position:center}
-.rkh-shade{z-index:-1;background:linear-gradient(100deg,rgba(10,17,15,.95),rgba(10,17,15,.86) 30%,rgba(10,17,15,.5) 52%,rgba(10,17,15,.15) 75%,rgba(10,17,15,.05))}
+.rkh-shade{z-index:-1;background:linear-gradient(100deg,rgba(8,15,13,.93),rgba(8,15,13,.8) 30%,rgba(8,15,13,.42) 55%,rgba(8,15,13,.12) 78%,rgba(8,15,13,.04))}
 .rkh-body{padding:22px 26px 0;min-height:220px;display:flex;flex-direction:column;gap:8px}
 .rkh-crumb{font-size:12px;color:rgba(255,255,255,.7)}
 .rkh-eyebrow{display:flex;align-items:center;gap:10px;margin-top:6px;font-size:11.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#8fe9db}
 .rkh-eyebrow::before{content:"";width:22px;height:2px;border-radius:2px;background:#46dcc8;flex:none}
 .rkh-hero h1.rkh-title{font-family:var(--f-head);font-weight:800;font-size:38px;line-height:1.1;margin:0;color:#fff;letter-spacing:-.01em}
-.rkh-sub{margin:0;max-width:56ch;font-size:14.5px;line-height:1.5;color:rgba(255,255,255,.78)}
+.rkh-hero p.rkh-sub{margin:0;max-width:56ch;font-size:14.5px;line-height:1.5;color:rgba(255,255,255,.82)}
 .rkh-foot{display:grid;grid-template-columns:repeat(4,1fr);background:rgba(10,17,15,.5);border-top:1px solid rgba(255,255,255,.1);margin:auto -26px 0;position:relative}
 .rkh-kpi{padding:13px 20px;border-left:1px solid rgba(255,255,255,.1);min-width:0}
 .rkh-kpi:first-child{border-left:0}
@@ -2031,7 +2031,11 @@ input[type=time]:focus,input[type=tel]:focus{border-color:var(--brand);outline:n
 .rkh-kv{font-family:var(--f-head);font-weight:700;font-size:23px;line-height:1.25;color:#fff;font-variant-numeric:tabular-nums}
 .rkh-kv small{font-size:12px;font-weight:500;margin-left:4px;color:rgba(255,255,255,.6)}
 .rkh-kv.rkh-up{color:#8fe9db}.rkh-kv.rkh-dn{color:#ff9d8a}
-@media (max-width:720px){.rkh-hero h1.rkh-title{font-size:28px}.rkh-body{padding:18px 16px 0}.rkh-foot{grid-template-columns:repeat(2,1fr);margin:auto -16px 0}.rkh-kpi:nth-child(odd){border-left:0}.rkh-kpi:nth-child(n+3){border-top:1px solid rgba(255,255,255,.1)}}
+.pagehead.rkh-hero{gap:0}
+.rkh-hero.rkh-c .rkh-body{min-height:0;padding:20px 26px 22px;gap:6px}
+.rkh-hero.rkh-c h1.rkh-title{font-size:32px}
+.rkh-hero.rkh-c .rkh-crumb{margin-bottom:4px}
+@media (max-width:720px){.rkh-hero h1.rkh-title{font-size:28px}.rkh-hero.rkh-c h1.rkh-title{font-size:25px}.rkh-hero.rkh-c .rkh-body{padding:16px 16px 18px}.rkh-body{padding:18px 16px 0}.rkh-foot{grid-template-columns:repeat(2,1fr);margin:auto -16px 0}.rkh-kpi:nth-child(odd){border-left:0}.rkh-kpi:nth-child(n+3){border-top:1px solid rgba(255,255,255,.1)}}
 </style>
 
 <div class="bg" aria-hidden="true"></div>
@@ -2838,7 +2842,7 @@ function listView(key){
   return h('div',null,LAPNOTE[key]?h('p',{class:'lapnote'},h('b',{text:'Masuk ke laporan triwulan: '}),LAPNOTE[key]):null,bar,body);
 }
 function panel(title,sub){var p=h('section',{class:'panel'},h('h2',{text:title}));if(sub)p.append(h('p',{class:'sub',text:sub}));for(var i=2;i<arguments.length;i++)add(p,arguments[i]);return p}
-function head(t,sub){return h('div',{class:'pagehead'},h('h1',{text:t}),h('p',{text:sub}))}
+function head(t,sub){try{return ktHero({key:active,crumb:MGRP[active]||'',title:t,sub:sub})}catch(e){return h('div',{class:'pagehead'},h('h1',{text:t}),h('p',{text:sub}))}}
 function kpi(l,v,s,tone){return h('div',{class:'kpi '+(tone||'')},h('span',{class:'l',text:l}),h('span',{class:'v',text:v}),h('span',{class:'s',text:s||''}))}
 
 function stackChart(cats,series,label){
@@ -3160,7 +3164,7 @@ function lapView(){
   if(!ui.tw){var pick=null;for(var t0=1;t0<=4;t0++){var s0=twStatus(Y,t0);if(!pick&&s0[0]!=='Disampaikan'&&daysTo(twEnd(Y,t0))<0)pick=t0}
     ui.tw=pick||Math.min(4,Math.floor(TODAY.getMonth()/3)+1)}
   var T=ui.tw;
-  root.append(ktHero({img:ktHeroImg('laporan'),crumb:'Perencanaan dan pelaporan › Laporan dan RKAB Berikutnya',title:'Laporan dan RKAB Berikutnya',sub:'Isian laporan berkala per triwulan dan persiapan pengajuan RKAB tahun berikutnya, mengacu pada Permen ESDM No. 17 Tahun 2025.',kpis:(function(){var sn=0;for(var i=1;i<=4;i++){try{if(String(twStatus(Y,i)[0]).indexOf('Disampaikan')===0)sn++}catch(e){}}return [{l:'Tahun kerja',v:Y},{l:'Triwulan aktif',v:'TW '+T},{l:'Sudah disampaikan',v:sn+'/4',cls:sn===4?'rkh-up':''}]})()}));
+  root.append(ktHero({key:'laporan',crumb:'Perencanaan dan pelaporan › Laporan dan RKAB Berikutnya',title:'Laporan dan RKAB Berikutnya',sub:'Isian laporan berkala per triwulan dan persiapan pengajuan RKAB tahun berikutnya, mengacu pada Permen ESDM No. 17 Tahun 2025.',kpis:(function(){var sn=0;for(var i=1;i<=4;i++){try{if(String(twStatus(Y,i)[0]).indexOf('Disampaikan')===0)sn++}catch(e){}}return [{l:'Tahun kerja',v:Y},{l:'Triwulan aktif',v:'TW '+T},{l:'Sudah disampaikan',v:sn+'/4',cls:sn===4?'rkh-up':''}]})()}));
 
   /* ringkasan atas */
   var sent=0;for(var i=1;i<=4;i++){if(twStatus(Y,i)[0].indexOf('Disampaikan')===0)sent++}
@@ -6016,14 +6020,13 @@ function rcSerah(){
   return root;
 }
 
-/* Hero foto modul Reklamasi. Ganti RK_HERO_IMG untuk foto lain. Semua kelas berawalan rkh-. */
-var RK_HERO_IMG='https://upload.wikimedia.org/wikipedia/commons/thumb/4/41/Mount_Polley_Revegetation.jpg/1600px-Mount_Polley_Revegetation.jpg';
+/* Hero foto modul Reklamasi (foto: img/hero-reklamasi.jpg). Semua kelas berawalan rkh-. */
 function rcHero(tab){
   var R=S.reklamasi||[],bk=rcSum(R,'bukaan'),rn=rcSum(R,'rencana'),rl=rcSum(R,'realisasi'),sel=rl-rn;
   var cur=RC_TABS.filter(function(t){return t[0]===tab})[0]||RC_TABS[0];
   function kpi(l,v,cls){return h('div',{class:'rkh-kpi'},h('div',{class:'rkh-kl',text:l}),h('div',{class:'rkh-kv'+(cls?' '+cls:'')},v,h('small',{text:'ha'})))}
-  return h('section',{class:'rkh-hero'},
-    h('div',{class:'rkh-ph',style:"background-image:url('"+RK_HERO_IMG+"'),linear-gradient(135deg,#1d2e23,#3a4a2c)"}),
+  return h('section',{class:'pagehead rkh-hero'},
+    ktHeroPh('hero-reklamasi.jpg'),
     h('div',{class:'rkh-shade'}),
     h('div',{class:'rkh-body'},
       h('div',{class:'rkh-crumb',text:'Reklamasi & Pascatambang \u203A '+cur[1]}),
@@ -6211,34 +6214,36 @@ function rcPeta(){
   return root;
 }
 
-/* Hero foto generik (Wave 2b). Dipakai menu lain; kelas rkh-* dipakai ulang.
-   KT_HERO_IMG diisi URL foto berlisensi per menu; fallback ke RK_HERO_IMG. */
-var KT_HERO_IMG={
-  ringkasan:'https://upload.wikimedia.org/wikipedia/commons/thumb/9/9e/View_of_Manda_Pit_of_Miike_Coal_Mine_near_Manda_Coal_Mine_Museum.jpg/1600px-View_of_Manda_Pit_of_Miike_Coal_Mine_near_Manda_Coal_Mine_Museum.jpg',
-  operasional:'https://upload.wikimedia.org/wikipedia/commons/thumb/4/44/Haul_truck_trays_to_be_fitted_at_the_Brockman_4_mine%2C_April_2021_02.jpg/1600px-Haul_truck_trays_to_be_fitted_at_the_Brockman_4_mine%2C_April_2021_02.jpg',
-  rkab:'https://upload.wikimedia.org/wikipedia/commons/thumb/d/dd/ISS-37_former_US_Borax_mine.jpg/1600px-ISS-37_former_US_Borax_mine.jpg',
-  surat:'https://upload.wikimedia.org/wikipedia/commons/7/7c/Presidential_%22CLASSIFIED_MORNING_SUMMARY%22_folder_cover_-_from%2C_Classified_document_on_Resolute_desk_%28cropped%29.jpg'
-};
-function ktHeroImg(key){return KT_HERO_IMG[key]||RK_HERO_IMG}
+/* Hero foto generik. Foto di-host sendiri di /img (tidak bergantung pihak ketiga);
+   bila berkas lokal tidak ada, jatuh ke cadangan jarak jauh, lalu ke gradasi.
+   head() memakai ini sehingga SEMUA halaman mendapat hero sesuai grup menunya. */
+var KT_IMG={};
+var KT_HERO_FILE={'Dashboard':'hero-dashboard.jpg','Perencanaan dan pelaporan':'hero-rencana.jpg','Keselamatan dan kesehatan kerja':'hero-k3.jpg','Operasional tambang':'hero-operasional.jpg','Reklamasi dan lingkungan':'hero-reklamasi.jpg','Kepatuhan dan administrasi':'hero-administrasi.jpg','Setelan dan bantuan':'hero-umum.jpg'};
+var KT_HERO_REMOTE=(function(){var N='https://upload.wikimedia.org/wikipedia/commons/thumb/d/dd/ISS-37_former_US_Borax_mine.jpg/1280px-ISS-37_former_US_Borax_mine.jpg',M='https://upload.wikimedia.org/wikipedia/commons/thumb/4/41/Mount_Polley_Revegetation.jpg/1280px-Mount_Polley_Revegetation.jpg';return {'hero-dashboard.jpg':N,'hero-rencana.jpg':N,'hero-operasional.jpg':N,'hero-k3.jpg':N,'hero-administrasi.jpg':N,'hero-reklamasi.jpg':M,'hero-umum.jpg':M}})();
+function ktHeroFile(key){return KT_HERO_FILE[MGRP[key]||'']||'hero-umum.jpg'}
+function ktHeroPh(file){
+  var G='linear-gradient(135deg,#1d2e23,#3a4a2c)',el=h('div',{class:'rkh-ph'});
+  function set(u){el.style.backgroundImage="url('"+u+"'),"+G}
+  var st=KT_IMG[file];
+  if(st===1)set('img/'+file);
+  else if(st===2){if(KT_HERO_REMOTE[file])set(KT_HERO_REMOTE[file])}
+  else{var im=new Image();
+    im.onload=function(){KT_IMG[file]=1;set('img/'+file)};
+    im.onerror=function(){KT_IMG[file]=2;if(KT_HERO_REMOTE[file])set(KT_HERO_REMOTE[file])};
+    im.src='img/'+file}
+  return el;
+}
 function ktKpi(l,v,cls,unit){return h('div',{class:'rkh-kpi'},h('div',{class:'rkh-kl',text:l}),h('div',{class:'rkh-kv'+(cls?' '+cls:'')},String(v),unit?h('small',{text:unit}):null))}
 function ktHero(o){
   o=o||{};
-  var img=o.img||RK_HERO_IMG;
-  var eye=o.eyebrow||('SITE '+(coName()||'—')+' · PERIODE '+new Date().getFullYear());
-  var body=[
-    o.crumb?h('div',{class:'rkh-crumb',text:o.crumb}):null,
-    h('div',{class:'rkh-eyebrow',text:eye}),
-    h('h1',{class:'rkh-title',text:o.title||''}),
-    o.sub?h('p',{class:'rkh-sub',text:o.sub}):null
-  ];
-  var kp=[];try{kp=o.kpis||[]}catch(e){kp=[]}
-  if(kp&&kp.length){
-    var foot=h('div',{class:'rkh-foot'});
-    kp.forEach(function(k){if(k)foot.append(ktKpi(k.l,k.v,k.cls,k.unit))});
-    body.push(foot);
-  }
-  return h('section',{class:'rkh-hero'},
-    h('div',{class:'rkh-ph',style:"background-image:url('"+img+"'),linear-gradient(135deg,#1d2e23,#3a4a2c)"}),
+  var kp=[];try{kp=(o.kpis||[]).filter(Boolean)}catch(e){kp=[]}
+  var body=[o.crumb?h('div',{class:'rkh-crumb',text:o.crumb}):null];
+  if(kp.length||o.eyebrow)body.push(h('div',{class:'rkh-eyebrow',text:o.eyebrow||('SITE '+(coName()||'—')+' · PERIODE '+new Date().getFullYear())}));
+  body.push(h('h1',{class:'rkh-title',text:o.title||''}));
+  if(o.sub)body.push(h('p',{class:'rkh-sub',text:o.sub}));
+  if(kp.length){var foot=h('div',{class:'rkh-foot'});kp.forEach(function(k){foot.append(ktKpi(k.l,k.v,k.cls,k.unit))});body.push(foot)}
+  return h('section',{class:'pagehead rkh-hero'+(kp.length?'':' rkh-c')},
+    ktHeroPh(o.file||ktHeroFile(o.key||active)),
     h('div',{class:'rkh-shade'}),
     h('div',{class:'rkh-body'},body));
 }
@@ -8981,7 +8986,7 @@ function suratView(){
   if(srPjo())return pjoSuratView();
   srTerimaOtomatis();
   var m=srMetrik(),root=h('div',{style:'display:flex;flex-direction:column;gap:16px'});
-  root.append(ktHero({img:ktHeroImg('surat'),crumb:'Kepatuhan dan administrasi › Surat dan Disposisi',title:'Surat dan Disposisi',sub:'Register surat masuk dan keluar. Status berubah otomatis: Diterima saat menu ini dibuka, Ditindaklanjuti saat draf balasan dibuat, Selesai saat balasan dikirim.',kpis:(function(){var A=S.surat||[],ms=A.filter(function(x){return x.arah==='Masuk'}).length,kl=A.filter(function(x){return x.arah==='Keluar'}).length,sel=A.filter(function(x){return x.status==='Selesai'||x.status==='Terkirim'}).length,bl=A.length-sel;return [{l:'Surat masuk',v:ms},{l:'Surat keluar',v:kl},{l:'Belum selesai',v:bl,cls:bl?'rkh-dn':'rkh-up'},{l:'Selesai',v:sel}]})()}));
+  root.append(ktHero({key:'surat',crumb:'Kepatuhan dan administrasi › Surat dan Disposisi',title:'Surat dan Disposisi',sub:'Register surat masuk dan keluar. Status berubah otomatis: Diterima saat menu ini dibuka, Ditindaklanjuti saat draf balasan dibuat, Selesai saat balasan dikirim.',kpis:(function(){var A=S.surat||[],ms=A.filter(function(x){return x.arah==='Masuk'}).length,kl=A.filter(function(x){return x.arah==='Keluar'}).length,sel=A.filter(function(x){return x.status==='Selesai'||x.status==='Terkirim'}).length,bl=A.length-sel;return [{l:'Surat masuk',v:ms},{l:'Surat keluar',v:kl},{l:'Belum selesai',v:bl,cls:bl?'rkh-dn':'rkh-up'},{l:'Selesai',v:sel}]})()}));
   root.append(h('div',{class:'grid'},
     kpi('Belum dibaca',String(m.baru),'Terkirim, menunggu menu ini dibuka',m.baru?'warn':'good'),
     kpi('Diterima',String(m.terima),'Sudah dibuka, belum ditindaklanjuti',m.terima?'info':''),
@@ -13295,7 +13300,9 @@ function opPdf(title,file,blocks){
   try{var b=pdfBuild(M,{title:title,author:(typeof coName==='function'?coName():'Platform KTT'),footer:title});DL.save({filename:file,data:b.bytes}).then(function(){toast('PDF disimpan')}).catch(function(e){if(!e||e.code!=='declined')toast('Gagal menyimpan PDF')})}catch(e){toast('Gagal membuat PDF')}
 }
 function opPdfBtn(fn){return h('button',{class:'btn',type:'button',onclick:fn},'↓ Ekspor Laporan PDF')}
-function opHead(t,sub){return h('div',{class:'pagehead'},h('span',{class:'op-eyebrow',text:'SISTEM MANAJEMEN ORE NIKEL · '+opSite().nama+(opSite().lokasi?' · '+opSite().lokasi:'')}),h('h1',{text:t}),h('p',{text:sub}),h('p',{class:'op-who',text:'Database perusahaan · '+opRoleName()+(opKon()?' · '+opKon():'')}))}
+function opHead(t,sub){var who='Database perusahaan \u00B7 '+opRoleName()+(opKon()?' \u00B7 '+opKon():''),st=opSite();
+  try{return ktHero({key:'operasional',crumb:'Operasional tambang \u203A '+who,eyebrow:'SISTEM MANAJEMEN ORE NIKEL \u00B7 '+st.nama+(st.lokasi?' \u00B7 '+st.lokasi:''),title:t,sub:sub})}
+  catch(e){return h('div',{class:'pagehead'},h('h1',{text:t}),h('p',{text:sub}))}}
 function opFld(label,ctl,wide){return h('label',{class:'fld'+(wide?' wide':'')},h('span',{text:label}),ctl)}
 function opInp(type,val,attrs){var e=h('input',Object.assign({type:type},attrs||{}));if(val!=null)e.value=val;return e}
 function opSel(opts,val,attrs){var e=h('select',attrs||{});opts.forEach(function(o){var v=Array.isArray(o)?o[0]:o,t=Array.isArray(o)?o[1]:o;e.append(h('option',{value:v,selected:String(v)===String(val)},t))});return e}
@@ -13961,12 +13968,13 @@ function opGuideView(){
 function opView(){
   if(!OP._init){OP._init=1;try{var t=sessionStorage.getItem('opTab');if(t)OP.tab=t}catch(e){}}
   var box=h('div',{class:'op-wrap'});
-  try{box.append(ktHero({img:ktHeroImg('operasional'),crumb:'Operasional tambang',title:'Operasional',sub:'Produksi, blending, stockpile, dan pengapalan ore nikel — satu alur dari lapangan sampai tongkang.'}))}catch(e){}
+  function opTop(){try{var hd=box.querySelector('.pagehead');if(hd)box.insertBefore(hd,box.firstChild);else box.insertBefore(ktHero({key:'operasional',crumb:'Operasional tambang',title:'Operasional',sub:'Produksi, blending, stockpile, dan pengapalan ore nikel — satu alur dari lapangan sampai tongkang.'}),box.firstChild)}catch(e){}}
   box.append(opSubTabs());
-  if(opNoData()){box.append(opNote('Akun Anda belum dikaitkan ke kontraktor. Hubungi Owner agar mengatur kontraktor Anda, sehingga data operasional dapat tampil.','warn'));return box}
+  if(opNoData()){opTop();box.append(opNote('Akun Anda belum dikaitkan ke kontraktor. Hubungi Owner agar mengatur kontraktor Anda, sehingga data operasional dapat tampil.','warn'));return box}
   var V={dashboard:opDashView,produksi:opProdView,blending:opBlendView,stockpile:opStockView,barging:opBargeView,form:opFormView,setting:opSettingView,panduan:opGuideView};
   var fn=V[OP.tab]||opDashView;
   try{box.append(fn())}catch(e){box.append(opNote('Tampilan gagal dimuat: '+(e&&e.message?e.message:'kesalahan tak dikenal'),'warn'));if(window.console)console.error(e)}
+  opTop();
   return box;
 }
 /* ===== Pengapalan: ERP kontrak dan logistik ore nikel (Dashboard, Shipment dan Dokumen, Arsip, Master Data, Pengaturan, Pelacakan) =====
@@ -20316,7 +20324,7 @@ var VIEWS={
  },
  rkab:function(){
   var m=metrics(),ok=m.prod<=RKAB.limit,root=h('div',{style:'display:flex;flex-direction:column;gap:16px'});
-  root.append(ktHero({img:ktHeroImg('rkab'),crumb:'Perencanaan dan pelaporan › RKAB dan Produksi',title:'RKAB dan Produksi',sub:'Persetujuan RKAB '+RKAB.tahun+' dan pengendali realisasi produksi terhadap batas yang disetujui.',kpis:[{l:'Realisasi produksi',v:nf(m.prod),unit:'ton'},{l:'Batas RKAB',v:nf(RKAB.limit),unit:'ton'},{l:'Sisa kuota',v:nf(RKAB.limit-m.prod),unit:'ton',cls:ok?'rkh-up':'rkh-dn'},{l:'Tahun RKAB',v:RKAB.tahun}]}));
+  root.append(ktHero({key:'rkab',crumb:'Perencanaan dan pelaporan › RKAB dan Produksi',title:'RKAB dan Produksi',sub:'Persetujuan RKAB '+RKAB.tahun+' dan pengendali realisasi produksi terhadap batas yang disetujui.',kpis:[{l:'Realisasi produksi',v:nf(m.prod),unit:'ton'},{l:'Batas RKAB',v:nf(RKAB.limit),unit:'ton'},{l:'Sisa kuota',v:nf(RKAB.limit-m.prod),unit:'ton',cls:ok?'rkh-up':'rkh-dn'},{l:'Tahun RKAB',v:RKAB.tahun}]}));
   var bar=h('div',{class:'toolbar',style:'margin:0'});
   if(canWrite){
     if(SMP)bar.append(h('button',{class:'btn primary',type:'button',onclick:openRkabDoc},'Input dokumen RKAB (AI)'));
@@ -20590,7 +20598,7 @@ navSetup();
           {l:'SOP disahkan',v:spOk+'/'+sp.length,cls:(sp.length&&spOk===sp.length?'rkh-up':'')}];
     }catch(e){kp=[]}
     var ph=r.querySelector('.pagehead');if(ph&&ph.parentNode)ph.parentNode.removeChild(ph);
-    r.insertBefore(ktHero({img:ktHeroImg('ringkasan'),crumb:'Dashboard',title:'Ringkasan Operasi',sub:'Kondisi kepatuhan, keselamatan, teknis, dan koordinasi wilayah IUP '+(coName()||'')+' dalam satu layar.',kpis:kp}),r.firstChild);
+    r.insertBefore(ktHero({key:'ringkasan',crumb:'Dashboard',title:'Ringkasan Operasi',sub:'Kondisi kepatuhan, keselamatan, teknis, dan koordinasi wilayah IUP '+(coName()||'')+' dalam satu layar.',kpis:kp}),r.firstChild);
   }catch(e){if(window.console)console.error(e)}
   return r}})();
 VIEWS.kpi=function(){return kpiView()};

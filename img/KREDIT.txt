@@ -1,0 +1,11 @@
+Foto hero Platform KTT (di-host sendiri, 1600x640).
+
+hero-dashboard / hero-rencana / hero-operasional / hero-k3 / hero-administrasi
+  Sumber : "ISS-37 former US Borax mine" - NASA (foto astronaut ISS), domain publik.
+  Halaman: https://commons.wikimedia.org/wiki/File:ISS-37_former_US_Borax_mine.jpg
+
+hero-reklamasi / hero-umum
+  Sumber : "Mount Polley Revegetation" - Mount Polley, CC0 (tanpa syarat).
+  Halaman: https://commons.wikimedia.org/wiki/File:Mount_Polley_Revegetation.jpg
+
+Mengganti foto: timpa berkas dengan nama yang sama (JPEG 1600x640). Tidak perlu ubah kode.
