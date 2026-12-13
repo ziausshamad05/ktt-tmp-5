@@ -2224,13 +2224,13 @@ SEED.pucuk=[
  {id:'t4',tanggal:'2026-06-15',aktivitas:'Penebaran tanah pucuk',volume:3100,lokasi:'Bukaan Blok B',tebal:30,demo:true}
 ];
 SEED.bibit=[
- {id:'b1',tanggal:'2026-06-20',tanaman:'Sengon',arus:'Masuk (persemaian atau pembelian)',jumlah:2500,tujuan:'Persemaian SSU',tahap:'siap',kapasitas:5000,demo:true},
- {id:'b2',tanggal:'2026-07-08',tanaman:'Sengon',arus:'Keluar (ditanam)',jumlah:1200,tujuan:'Bukaan Blok A',tahap:'siap',kapasitas:5000,demo:true},
- {id:'b3',tanggal:'2026-08-25',tanaman:'Trembesi',arus:'Masuk (persemaian atau pembelian)',jumlah:500,tujuan:'Pembelian',tahap:'sapih',kapasitas:5000,demo:true},
- {id:'b4',tanggal:'2026-09-02',tanaman:'Sengon',arus:'Keluar (ditanam)',jumlah:550,tujuan:'Bukaan Blok B',tahap:'siap',kapasitas:5000,demo:true},
- {id:'b5',tanggal:'2026-09-02',tanaman:'Trembesi',arus:'Keluar (ditanam)',jumlah:250,tujuan:'Bukaan Blok B',tahap:'siap',kapasitas:5000,demo:true},
- {id:'b6',tanggal:'2026-11-06',tanaman:'Sengon',arus:'Keluar (ditanam)',jumlah:150,tujuan:'Penyulaman Blok B',tahap:'siap',kapasitas:5000,demo:true},
- {id:'b7',tanggal:'2026-10-05',tanaman:'Sengon',arus:'Afkir atau mati',jumlah:60,tujuan:'Persemaian SSU',tahap:'semai',kapasitas:5000,demo:true}
+ {id:'b1',tanggal:'2026-06-20',tanaman:'Sengon',arus:'Masuk (persemaian atau pembelian)',jumlah:2500,tujuan:'Persemaian SSU',tahap:'Siap tanam',kapasitas:5000,demo:true},
+ {id:'b2',tanggal:'2026-07-08',tanaman:'Sengon',arus:'Keluar (ditanam)',jumlah:1200,tujuan:'Bukaan Blok A',tahap:'Siap tanam',kapasitas:5000,demo:true},
+ {id:'b3',tanggal:'2026-08-25',tanaman:'Trembesi',arus:'Masuk (persemaian atau pembelian)',jumlah:500,tujuan:'Pembelian',tahap:'Sapih',kapasitas:5000,demo:true},
+ {id:'b4',tanggal:'2026-09-02',tanaman:'Sengon',arus:'Keluar (ditanam)',jumlah:550,tujuan:'Bukaan Blok B',tahap:'Siap tanam',kapasitas:5000,demo:true},
+ {id:'b5',tanggal:'2026-09-02',tanaman:'Trembesi',arus:'Keluar (ditanam)',jumlah:250,tujuan:'Bukaan Blok B',tahap:'Siap tanam',kapasitas:5000,demo:true},
+ {id:'b6',tanggal:'2026-11-06',tanaman:'Sengon',arus:'Keluar (ditanam)',jumlah:150,tujuan:'Penyulaman Blok B',tahap:'Siap tanam',kapasitas:5000,demo:true},
+ {id:'b7',tanggal:'2026-10-05',tanaman:'Sengon',arus:'Afkir atau mati',jumlah:60,tujuan:'Persemaian SSU',tahap:'Semai',kapasitas:5000,demo:true}
 ];
 SEED.erosi=[
  {id:'e1',nama:'Kolam sedimen KS-1',jenis:'Kolam sedimen',area:'Bukaan Blok A',lokasi:'Kaki lereng Blok A',kondisi:'Baik',terisi:72,terakhir:'2026-10-30',frekuensi:'Bulanan',catatan:'Sedimen mendekati batas, jadwalkan pengerukan.',demo:true},
@@ -2263,28 +2263,28 @@ SEED.petak=[
  {id:'pk3',kode:'PU-B1',lokasi:'Bukaan Blok B',lat:-4.659,lng:121.962,luas:0.04,tanggal:'2026-11-05',tinggi_rata:48,diameter:1.1,tutupan:41,hidup:76,tanaman:'Sengon dan Trembesi',pic:'Pengawas Lingkungan',catatan:'Perlu penyulaman lanjutan.',demo:true}
 ];
 SEED.semai=[
- {id:'sm1',tanggal:'2026-09-10',tanaman:'Sengon',tahap:'semai',jumlah:1800,lokasi:'Persemaian SSU',pic:'Pengawas Lingkungan',demo:true},
- {id:'sm2',tanggal:'2026-10-15',tanaman:'Trembesi',tahap:'sapih',jumlah:900,lokasi:'Persemaian SSU',pic:'Pengawas Lingkungan',demo:true},
- {id:'sm3',tanggal:'2026-11-12',tanaman:'Sengon',tahap:'siap',jumlah:1500,lokasi:'Persemaian SSU',pic:'Pengawas Lingkungan',demo:true}
+ {id:'sm1',tanggal:'2026-09-10',tanaman:'Sengon',tahap:'Semai',jumlah:1800,lokasi:'Persemaian SSU',pic:'Pengawas Lingkungan',demo:true},
+ {id:'sm2',tanggal:'2026-10-15',tanaman:'Trembesi',tahap:'Sapih',jumlah:900,lokasi:'Persemaian SSU',pic:'Pengawas Lingkungan',demo:true},
+ {id:'sm3',tanggal:'2026-11-12',tanaman:'Sengon',tahap:'Siap tanam',jumlah:1500,lokasi:'Persemaian SSU',pic:'Pengawas Lingkungan',demo:true}
 ];
 SEED.peruntukan=[
- {id:'pr1',blok:'Bukaan Blok A',rencana:'hutan',realisasi:'hutan',luas:14,tahun:2026,status:'Sesuai rencana',pic:'Pengawas Lingkungan',catatan:'Revegetasi dengan sengon.',demo:true},
- {id:'pr2',blok:'Bukaan Blok B',rencana:'kebun',realisasi:'hutan',luas:11,tahun:2026,status:'Perlu kajian',pic:'Pengawas Lingkungan',catatan:'Realisasi berbeda dari rencana, perlu persetujuan.',demo:true},
- {id:'pr3',blok:'Kolam sedimen KS-1',rencana:'wisata',realisasi:'wisata',luas:1.2,tahun:2027,status:'Rencana',pic:'Pengawas Lingkungan',demo:true}
+ {id:'pr1',blok:'Bukaan Blok A',rencana:'Hutan',realisasi:'hutan',luas:14,tahun:2026,status:'Berjalan',pic:'Pengawas Lingkungan',catatan:'Revegetasi dengan sengon.',demo:true},
+ {id:'pr2',blok:'Bukaan Blok B',rencana:'Kebun',realisasi:'hutan',luas:11,tahun:2026,status:'Berjalan',pic:'Pengawas Lingkungan',catatan:'Realisasi berbeda dari rencana, perlu persetujuan.',demo:true},
+ {id:'pr3',blok:'Kolam sedimen KS-1',rencana:'Wisata',realisasi:'wisata',luas:1.2,tahun:2027,status:'Rencana',pic:'Pengawas Lingkungan',demo:true}
 ];
 SEED.hayati=[
- {id:'hy1',tanggal:'2026-10-30',lokasi:'Bukaan Blok A',lat:-4.652,lng:121.948,kelompok:'flora',spesies:'Alang-alang (Imperata cylindrica)',jumlah:35,metode:'Plot 1 x 1 m',petugas:'Petugas Lingkungan',catatan:'Pioner pada lahan revegetasi.',demo:true},
- {id:'hy2',tanggal:'2026-10-30',lokasi:'Bukaan Blok A',lat:-4.653,lng:121.949,kelompok:'fauna',spesies:'Burung cabai (Dicaeum sp.)',jumlah:4,metode:'Pengamatan titik hitung',petugas:'Petugas Lingkungan',demo:true},
- {id:'hy3',tanggal:'2026-11-08',lokasi:'Bukaan Blok B',lat:-4.659,lng:121.962,kelompok:'fauna',spesies:'Kadal kebun (Eutropis multifasciata)',jumlah:6,metode:'Transek jalur',petugas:'Petugas Lingkungan',catatan:'Ditemukan di sekitar check dam.',demo:true}
+ {id:'hy1',tanggal:'2026-10-30',lokasi:'Bukaan Blok A',lat:-4.652,lng:121.948,kelompok:'Flora',spesies:'Alang-alang (Imperata cylindrica)',jumlah:35,metode:'Plot 1 x 1 m',petugas:'Petugas Lingkungan',catatan:'Pioner pada lahan revegetasi.',demo:true},
+ {id:'hy2',tanggal:'2026-10-30',lokasi:'Bukaan Blok A',lat:-4.653,lng:121.949,kelompok:'Fauna',spesies:'Burung cabai (Dicaeum sp.)',jumlah:4,metode:'Pengamatan titik hitung',petugas:'Petugas Lingkungan',demo:true},
+ {id:'hy3',tanggal:'2026-11-08',lokasi:'Bukaan Blok B',lat:-4.659,lng:121.962,kelompok:'Fauna',spesies:'Kadal kebun (Eutropis multifasciata)',jumlah:6,metode:'Transek jalur',petugas:'Petugas Lingkungan',catatan:'Ditemukan di sekitar check dam.',demo:true}
 ];
 SEED.serah=[
  {id:'sr1',nomor_ba:'BA-SRH/001/XII/2026',area:'Jalan akses',tanggal:'2026-12-05',pihak:'Pemerintah Desa setempat',ref_nilai:'n1',ref_jaminan:'j1',status_pencairan:'ditahan',dokumen:'Berita acara penyerahan lahan',pic:'Direktur',catatan:'Menunggu persetujuan pencairan jaminan.',demo:true},
  {id:'sr2',nomor_ba:'BA-SRH/002/XII/2026',area:'Bukaan Blok A',tanggal:'2026-12-10',pihak:'Dinas Kehutanan',ref_nilai:'n2',ref_jaminan:'j1',status_pencairan:'ditahan',dokumen:'Draf berita acara',pic:'Direktur',demo:true}
 ];
 SEED.jadwal=[
- {id:'jd1',jenis:'tanam',judul:'Penanaman lanjutan Blok B',tgl_target:'2027-01-20',pengingat:true,wa_nomor:'',status:'rencana',pic:'Pengawas Lingkungan',catatan:'Awal musim hujan.',demo:true},
- {id:'jd2',jenis:'pemeliharaan',judul:'Pemupukan Blok A',tgl_target:'2026-12-18',pengingat:true,wa_nomor:'',status:'rencana',pic:'Pengawas Lingkungan',demo:true},
- {id:'jd3',jenis:'pelaporan',judul:'Laporan pelaksanaan reklamasi 2026',tgl_target:'2027-01-31',pengingat:false,wa_nomor:'',status:'rencana',pic:'Pengawas Lingkungan',catatan:'Tenggat laporan tahunan.',demo:true}
+ {id:'jd1',jenis:'Penanaman',judul:'Penanaman lanjutan Blok B',tgl_target:'2027-01-20',pengingat:'Ya',wa_nomor:'',status:'Rencana',pic:'Pengawas Lingkungan',catatan:'Awal musim hujan.',demo:true},
+ {id:'jd2',jenis:'Pemeliharaan',judul:'Pemupukan Blok A',tgl_target:'2026-12-18',pengingat:'Ya',wa_nomor:'',status:'Rencana',pic:'Pengawas Lingkungan',demo:true},
+ {id:'jd3',jenis:'Pelaporan',judul:'Laporan pelaksanaan reklamasi 2026',tgl_target:'2027-01-31',pengingat:'Tidak',wa_nomor:'',status:'Rencana',pic:'Pengawas Lingkungan',catatan:'Tenggat laporan tahunan.',demo:true}
 ];
 SEED.biaya=[
  {id:'bi1',tahun:2026,kelompok:'langsung',komponen:'Penataan lahan',sub:'Pembentukan lahan',rencana:300000000,realisasi:116000000,catatan:'',demo:true},
@@ -5386,6 +5386,100 @@ CFG.pelihara={key:'pelihara',add:'Catat pemeliharaan',empty:'Belum ada pemelihar
    {l:'Tanaman',r:function(r){return r.tanaman||'—'}},
    {l:'Jumlah',r:function(r){return r.jumlah==null||r.jumlah===''?'—':nf(r.jumlah)}},
    {l:'PIC',r:function(r){return r.pic||'—'}}]};
+CFG.peruntukan={key:'peruntukan',add:'Tambah peruntukan',empty:'Belum ada peruntukan lahan.',title:'Peruntukan lahan',
+  fields:[
+   {k:'blok',l:'Blok',t:'text',req:1},
+   {k:'rencana',l:'Rencana peruntukan',t:'select',req:1,o:['Hutan','Kebun','Wisata','Pemukiman','Lainnya']},
+   {k:'realisasi',l:'Realisasi peruntukan',t:'text'},
+   {k:'luas',l:'Luas (ha)',t:'number'},
+   {k:'tahun',l:'Tahun',t:'number'},
+   {k:'status',l:'Status',t:'select',o:['Rencana','Berjalan','Selesai']},
+   {k:'pic',l:'Penanggung jawab',t:'text'},
+   {k:'catatan',l:'Catatan',t:'area'}],
+  defaults:{status:'Rencana'},
+  filter:{k:'rencana',all:'Semua peruntukan'},
+  sort:function(a,b){return String(a.blok||'').localeCompare(String(b.blok||''))},
+  cols:[
+   {l:'Blok',r:function(r){return r.blok||'—'}},
+   {l:'Rencana',r:function(r){return r.rencana?badge(r.rencana,'info'):'—'}},
+   {l:'Luas',r:function(r){return r.luas==null||r.luas===''?'—':nf(r.luas)+' ha'}},
+   {l:'Tahun',r:function(r){return r.tahun||'—'}},
+   {l:'Status',r:function(r){return r.status?badge(r.status,r.status==='Selesai'?'good':r.status==='Berjalan'?'info':'warn'):'—'}}]};
+CFG.hayati={key:'hayati',add:'Catat pemantauan',empty:'Belum ada data keanekaragaman hayati.',title:'Keanekaragaman hayati',
+  fields:[
+   {k:'tanggal',l:'Tanggal',t:'date',req:1},
+   {k:'lokasi',l:'Lokasi',t:'text',req:1},
+   {k:'kelompok',l:'Kelompok',t:'select',req:1,o:['Flora','Fauna']},
+   {k:'spesies',l:'Spesies',t:'text',req:1},
+   {k:'jumlah',l:'Jumlah',t:'number'},
+   {k:'metode',l:'Metode',t:'text'},
+   {k:'petugas',l:'Petugas',t:'text'},
+   {k:'catatan',l:'Catatan',t:'area'}],
+  defaults:{tanggal:isoOf(TODAY)},
+  filter:{k:'kelompok',all:'Semua kelompok'},
+  sort:function(a,b){return String(b.tanggal||'').localeCompare(String(a.tanggal||''))},
+  cols:[
+   {l:'Tanggal',r:function(r){return fmt(r.tanggal)}},
+   {l:'Lokasi',r:function(r){return r.lokasi||'—'}},
+   {l:'Kelompok',r:function(r){return r.kelompok?badge(r.kelompok,r.kelompok==='Flora'?'good':'info'):'—'}},
+   {l:'Spesies',r:function(r){return r.spesies||'—'}},
+   {l:'Jumlah',r:function(r){return r.jumlah==null||r.jumlah===''?'—':nf(r.jumlah)}},
+   {l:'Petugas',r:function(r){return r.petugas||'—'}}]};
+CFG.aat={key:'aat',add:'Catat pemantauan AAT',empty:'Belum ada pemantauan AAT.',title:'Air asam tambang',
+  fields:[
+   {k:'tanggal',l:'Tanggal',t:'date',req:1},
+   {k:'lokasi',l:'Lokasi',t:'text',req:1},
+   {k:'ph_awal',l:'pH awal',t:'number'},
+   {k:'debit',l:'Debit (L/detik)',t:'number'},
+   {k:'perlakuan',l:'Perlakuan',t:'text'},
+   {k:'ph_akhir',l:'pH akhir',t:'number'},
+   {k:'petugas',l:'Petugas',t:'text'},
+   {k:'catatan',l:'Catatan',t:'area'}],
+  defaults:{tanggal:isoOf(TODAY)},
+  sort:function(a,b){return String(b.tanggal||'').localeCompare(String(a.tanggal||''))},
+  cols:[
+   {l:'Tanggal',r:function(r){return fmt(r.tanggal)}},
+   {l:'Lokasi',r:function(r){return r.lokasi||'—'}},
+   {l:'pH awal',r:function(r){return r.ph_awal==null||r.ph_awal===''?'—':nf(r.ph_awal)}},
+   {l:'pH akhir',r:function(r){return r.ph_akhir==null||r.ph_akhir===''?'—':nf(r.ph_akhir)}},
+   {l:'Perlakuan',r:function(r){return r.perlakuan||'—'}},
+   {l:'Petugas',r:function(r){return r.petugas||'—'}}]};
+CFG.semai={key:'semai',add:'Catat produksi',empty:'Belum ada produksi bibit.',title:'Produksi bibit',
+  fields:[
+   {k:'tanggal',l:'Tanggal',t:'date',req:1},
+   {k:'tanaman',l:'Jenis tanaman',t:'text',req:1},
+   {k:'tahap',l:'Tahap',t:'select',req:1,o:['Semai','Sapih','Siap tanam']},
+   {k:'jumlah',l:'Jumlah',t:'number',req:1},
+   {k:'lokasi',l:'Lokasi',t:'text'},
+   {k:'pic',l:'Penanggung jawab',t:'text'}],
+  defaults:{tanggal:isoOf(TODAY),tahap:'Semai'},
+  filter:{k:'tahap',all:'Semua tahap'},
+  sort:function(a,b){return String(b.tanggal||'').localeCompare(String(a.tanggal||''))},
+  cols:[
+   {l:'Tanggal',r:function(r){return fmt(r.tanggal)}},
+   {l:'Tanaman',r:function(r){return r.tanaman||'—'}},
+   {l:'Tahap',r:function(r){return r.tahap?badge(r.tahap,r.tahap==='Siap tanam'?'good':'info'):'—'}},
+   {l:'Jumlah',r:function(r){return r.jumlah==null||r.jumlah===''?'—':nf(r.jumlah)}},
+   {l:'Lokasi',r:function(r){return r.lokasi||'—'}}]};
+CFG.jadwal={key:'jadwal',add:'Tambah jadwal',empty:'Belum ada jadwal.',title:'Jadwal & pengingat',
+  fields:[
+   {k:'jenis',l:'Jenis',t:'select',req:1,o:['Penanaman','Pemeliharaan','Pelaporan','Lainnya']},
+   {k:'judul',l:'Judul',t:'text',req:1},
+   {k:'tgl_target',l:'Tanggal target',t:'date',req:1},
+   {k:'status',l:'Status',t:'select',o:['Rencana','Selesai']},
+   {k:'pengingat',l:'Pengingat',t:'select',o:['Ya','Tidak']},
+   {k:'wa_nomor',l:'Nomor WhatsApp',t:'text'},
+   {k:'pic',l:'Penanggung jawab',t:'text'},
+   {k:'catatan',l:'Catatan',t:'area'}],
+  defaults:{status:'Rencana',pengingat:'Tidak'},
+  filter:{k:'jenis',all:'Semua jenis'},
+  sort:function(a,b){return String(a.tgl_target||'9999').localeCompare(String(b.tgl_target||'9999'))},
+  cols:[
+   {l:'Judul',r:function(r){return r.judul||'—'}},
+   {l:'Jenis',r:function(r){return r.jenis?badge(r.jenis,'info'):'—'}},
+   {l:'Target',r:function(r){return fmt(r.tgl_target)}},
+   {l:'Status',r:function(r){return r.status?badge(r.status,r.status==='Selesai'?'good':'warn'):'—'}},
+   {l:'PIC',r:function(r){return r.pic||'—'}}]};
 function rcSurv(r){var d=rcN(r.ditanam);return d>0?Math.round(Math.min(rcN(r.hidup),d)/d*1000)/10:null}
 function rcLatest(list){
   var m={};list.slice().sort(function(a,b){return String(a.tanggal||'').localeCompare(String(b.tanggal||''))}).forEach(function(r){m[r.area||'—']=r});
@@ -5661,6 +5755,33 @@ function rcPelihara(){
     kpi('Kegiatan bulan ini',String(mo),'Bulan berjalan',mo?'info':''),
     kpi('Jenis terbanyak',top||'—',top?cnt[top]+' kegiatan':'Belum ada data')));
   root.append(panel('Catatan pemeliharaan','Riwayat penyulaman, pemupukan, dan pengendalian gulma/hama per area.',listView('pelihara')));
+  return root;
+}
+
+/* ---- tab: peruntukan, hayati, AAT, semai, jadwal ---- */
+function rcPeruntukan(){
+  var root=h('div',{style:'display:flex;flex-direction:column;gap:16px'});
+  root.append(panel('Peruntukan lahan','Rencana dan realisasi peruntukan lahan pascatambang per blok.',listView('peruntukan')));
+  return root;
+}
+function rcHayati(){
+  var root=h('div',{style:'display:flex;flex-direction:column;gap:16px'});
+  root.append(panel('Keanekaragaman hayati','Pemantauan flora dan fauna pada lahan reklamasi.',listView('hayati')));
+  return root;
+}
+function rcAat(){
+  var root=h('div',{style:'display:flex;flex-direction:column;gap:16px'});
+  root.append(panel('Air asam tambang','Pemantauan pH dan perlakuan air asam tambang.',listView('aat')));
+  return root;
+}
+function rcSemai(){
+  var root=h('div',{style:'display:flex;flex-direction:column;gap:16px'});
+  root.append(panel('Produksi bibit','Produksi bibit di persemaian menurut tahap.',listView('semai')));
+  return root;
+}
+function rcJadwal(){
+  var root=h('div',{style:'display:flex;flex-direction:column;gap:16px'});
+  root.append(panel('Jadwal & pengingat','Jadwal kegiatan reklamasi beserta pengingatnya.',listView('jadwal')));
   return root;
 }
 
@@ -6646,6 +6767,7 @@ RC_DASH.push(function(){
 });
 
 RC_TABS=[['dashboard','Dashboard',function(){return rcDash()}],['rencana','Rencana vs realisasi',function(){return rcPlan()}],['giat','Kegiatan lapangan',rcGiat],['revegetasi','Revegetasi',function(){return rcRev()}],['pelihara','Pemeliharaan',function(){return rcPelihara()}],
+  ['semai','Produksi bibit',rcSemai],['peruntukan','Peruntukan lahan',rcPeruntukan],['hayati','Keanekaragaman hayati',rcHayati],['aat','Air asam tambang',rcAat],['jadwal','Jadwal & pengingat',rcJadwal],
   ['tanah','Tanah pucuk dan bibit',rcTanah],['erosi','Pengendali erosi',rcErosi],['pasca','Evaluasi dan pascatambang',rcPasca],['jaminan','Jaminan',function(){return rcJam()}],['dok','Dokumen dan laporan',rcDok]];
 
 /* ===== navigasi dengan toggle: ponsel = buka/tutup, desktop = ciutkan ke ikon, grup bisa dilipat ===== */
