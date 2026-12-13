@@ -3154,7 +3154,7 @@ function lapView(){
   if(!ui.tw){var pick=null;for(var t0=1;t0<=4;t0++){var s0=twStatus(Y,t0);if(!pick&&s0[0]!=='Disampaikan'&&daysTo(twEnd(Y,t0))<0)pick=t0}
     ui.tw=pick||Math.min(4,Math.floor(TODAY.getMonth()/3)+1)}
   var T=ui.tw;
-  root.append(head('Laporan dan RKAB Berikutnya','Isian laporan berkala per triwulan dan persiapan pengajuan RKAB tahun berikutnya, mengacu pada Permen ESDM No. 17 Tahun 2025.'));
+  root.append(ktHero({img:ktHeroImg('laporan'),crumb:'Perencanaan dan pelaporan › Laporan dan RKAB Berikutnya',title:'Laporan dan RKAB Berikutnya',sub:'Isian laporan berkala per triwulan dan persiapan pengajuan RKAB tahun berikutnya, mengacu pada Permen ESDM No. 17 Tahun 2025.',kpis:(function(){var sn=0;for(var i=1;i<=4;i++){try{if(String(twStatus(Y,i)[0]).indexOf('Disampaikan')===0)sn++}catch(e){}}return [{l:'Tahun kerja',v:Y},{l:'Triwulan aktif',v:'TW '+T},{l:'Sudah disampaikan',v:sn+'/4',cls:sn===4?'rkh-up':''}]})()}));
 
   /* ringkasan atas */
   var sent=0;for(var i=1;i<=4;i++){if(twStatus(Y,i)[0].indexOf('Disampaikan')===0)sent++}
@@ -6029,6 +6029,38 @@ function rcHero(tab){
         kpi('Selisih dari target',(sel>0?'+':'')+nf(sel),sel>=0?'rkh-up':'rkh-dn'))));
 }
 
+/* Hero foto generik (Wave 2b). Dipakai menu lain; kelas rkh-* dipakai ulang.
+   KT_HERO_IMG diisi URL foto berlisensi per menu; fallback ke RK_HERO_IMG. */
+var KT_HERO_IMG={
+  ringkasan:'https://upload.wikimedia.org/wikipedia/commons/thumb/9/9e/View_of_Manda_Pit_of_Miike_Coal_Mine_near_Manda_Coal_Mine_Museum.jpg/1600px-View_of_Manda_Pit_of_Miike_Coal_Mine_near_Manda_Coal_Mine_Museum.jpg',
+  operasional:'https://upload.wikimedia.org/wikipedia/commons/thumb/4/44/Haul_truck_trays_to_be_fitted_at_the_Brockman_4_mine%2C_April_2021_02.jpg/1600px-Haul_truck_trays_to_be_fitted_at_the_Brockman_4_mine%2C_April_2021_02.jpg',
+  rkab:'https://upload.wikimedia.org/wikipedia/commons/thumb/d/dd/ISS-37_former_US_Borax_mine.jpg/1600px-ISS-37_former_US_Borax_mine.jpg',
+  surat:'https://upload.wikimedia.org/wikipedia/commons/7/7c/Presidential_%22CLASSIFIED_MORNING_SUMMARY%22_folder_cover_-_from%2C_Classified_document_on_Resolute_desk_%28cropped%29.jpg'
+};
+function ktHeroImg(key){return KT_HERO_IMG[key]||RK_HERO_IMG}
+function ktKpi(l,v,cls,unit){return h('div',{class:'rkh-kpi'},h('div',{class:'rkh-kl',text:l}),h('div',{class:'rkh-kv'+(cls?' '+cls:'')},String(v),unit?h('small',{text:unit}):null))}
+function ktHero(o){
+  o=o||{};
+  var img=o.img||RK_HERO_IMG;
+  var eye=o.eyebrow||('SITE '+(coName()||'—')+' · PERIODE '+new Date().getFullYear());
+  var body=[
+    o.crumb?h('div',{class:'rkh-crumb',text:o.crumb}):null,
+    h('div',{class:'rkh-eyebrow',text:eye}),
+    h('h1',{class:'rkh-title',text:o.title||''}),
+    o.sub?h('p',{class:'rkh-sub',text:o.sub}):null
+  ];
+  var kp=[];try{kp=o.kpis||[]}catch(e){kp=[]}
+  if(kp&&kp.length){
+    var foot=h('div',{class:'rkh-foot'});
+    kp.forEach(function(k){if(k)foot.append(ktKpi(k.l,k.v,k.cls,k.unit))});
+    body.push(foot);
+  }
+  return h('section',{class:'rkh-hero'},
+    h('div',{class:'rkh-ph',style:"background-image:url('"+img+"'),linear-gradient(135deg,#1d2e23,#3a4a2c)"}),
+    h('div',{class:'rkh-shade'}),
+    h('div',{class:'rkh-body'},body));
+}
+
 function rcView(){
   var tab=ui.rc||'dashboard',root=h('div',{style:'display:flex;flex-direction:column;gap:16px'});
   root.append(rcHero(tab));
@@ -8767,7 +8799,7 @@ function suratView(){
   if(srPjo())return pjoSuratView();
   srTerimaOtomatis();
   var m=srMetrik(),root=h('div',{style:'display:flex;flex-direction:column;gap:16px'});
-  root.append(head('Surat dan Disposisi','Register surat masuk dan keluar. Status berubah otomatis: Diterima saat menu ini dibuka, Ditindaklanjuti saat draf balasan dibuat, Selesai saat balasan dikirim.'));
+  root.append(ktHero({img:ktHeroImg('surat'),crumb:'Kepatuhan dan administrasi › Surat dan Disposisi',title:'Surat dan Disposisi',sub:'Register surat masuk dan keluar. Status berubah otomatis: Diterima saat menu ini dibuka, Ditindaklanjuti saat draf balasan dibuat, Selesai saat balasan dikirim.',kpis:(function(){var A=S.surat||[],ms=A.filter(function(x){return x.arah==='Masuk'}).length,kl=A.filter(function(x){return x.arah==='Keluar'}).length,sel=A.filter(function(x){return x.status==='Selesai'||x.status==='Terkirim'}).length,bl=A.length-sel;return [{l:'Surat masuk',v:ms},{l:'Surat keluar',v:kl},{l:'Belum selesai',v:bl,cls:bl?'rkh-dn':'rkh-up'},{l:'Selesai',v:sel}]})()}));
   root.append(h('div',{class:'grid'},
     kpi('Belum dibaca',String(m.baru),'Terkirim, menunggu menu ini dibuka',m.baru?'warn':'good'),
     kpi('Diterima',String(m.terima),'Sudah dibuka, belum ditindaklanjuti',m.terima?'info':''),
@@ -13747,6 +13779,7 @@ function opGuideView(){
 function opView(){
   if(!OP._init){OP._init=1;try{var t=sessionStorage.getItem('opTab');if(t)OP.tab=t}catch(e){}}
   var box=h('div',{class:'op-wrap'});
+  try{box.append(ktHero({img:ktHeroImg('operasional'),crumb:'Operasional tambang',title:'Operasional',sub:'Produksi, blending, stockpile, dan pengapalan ore nikel — satu alur dari lapangan sampai tongkang.'}))}catch(e){}
   box.append(opSubTabs());
   if(opNoData()){box.append(opNote('Akun Anda belum dikaitkan ke kontraktor. Hubungi Owner agar mengatur kontraktor Anda, sehingga data operasional dapat tampil.','warn'));return box}
   var V={dashboard:opDashView,produksi:opProdView,blending:opBlendView,stockpile:opStockView,barging:opBargeView,form:opFormView,setting:opSettingView,panduan:opGuideView};
@@ -20099,7 +20132,7 @@ var VIEWS={
  },
  rkab:function(){
   var m=metrics(),ok=m.prod<=RKAB.limit,root=h('div',{style:'display:flex;flex-direction:column;gap:16px'});
-  root.append(head('RKAB dan Produksi','Persetujuan RKAB '+RKAB.tahun+' dan pengendali realisasi produksi terhadap batas yang disetujui.'));
+  root.append(ktHero({img:ktHeroImg('rkab'),crumb:'Perencanaan dan pelaporan › RKAB dan Produksi',title:'RKAB dan Produksi',sub:'Persetujuan RKAB '+RKAB.tahun+' dan pengendali realisasi produksi terhadap batas yang disetujui.',kpis:[{l:'Realisasi produksi',v:nf(m.prod),unit:'ton'},{l:'Batas RKAB',v:nf(RKAB.limit),unit:'ton'},{l:'Sisa kuota',v:nf(RKAB.limit-m.prod),unit:'ton',cls:ok?'rkh-up':'rkh-dn'},{l:'Tahun RKAB',v:RKAB.tahun}]}));
   var bar=h('div',{class:'toolbar',style:'margin:0'});
   if(canWrite){
     if(SMP)bar.append(h('button',{class:'btn primary',type:'button',onclick:openRkabDoc},'Input dokumen RKAB (AI)'));
@@ -20363,7 +20396,19 @@ var MODS=[
  {k:'risiko',t:'IBPR, HIRA dan HIRADC',i:'M12 3l9 16H3zM12 10v4M12 17v.5'}
 ];
 navSetup();
-(function(){var o=VIEWS.ringkasan;VIEWS.ringkasan=function(){var r=o();try{r.insertBefore(hseStrip(),r.children[2]||null)}catch(e){}try{r=dashLayout(r)}catch(e){}return r}})();
+(function(){var o=VIEWS.ringkasan;VIEWS.ringkasan=function(){var r=o();try{r.insertBefore(hseStrip(),r.children[2]||null)}catch(e){}try{r=dashLayout(r)}catch(e){}
+  try{
+    var kp=[];
+    try{var m=metrics(),Y=String(TODAY.getFullYear()),c=hseCalc(Y),rs=rkStat(),sp=S.sop||[],spOk=sp.filter(function(x){return x.status==='Disahkan'}).length;
+      kp=[{l:'Hari tanpa LTI',v:(m.lti==null?'—':m.lti),unit:(m.lti==null?'':'hari'),cls:(m.lti==null?'':'rkh-up')},
+          {l:'LTIFR',v:hseNum(c.ltifr),cls:(c.ltifr===0?'rkh-up':'')},
+          {l:'Risiko tinggi',v:rs.hi3,cls:(rs.hi3?'rkh-dn':'rkh-up')},
+          {l:'SOP disahkan',v:spOk+'/'+sp.length,cls:(sp.length&&spOk===sp.length?'rkh-up':'')}];
+    }catch(e){kp=[]}
+    var ph=r.querySelector('.pagehead');if(ph&&ph.parentNode)ph.parentNode.removeChild(ph);
+    r.insertBefore(ktHero({img:ktHeroImg('ringkasan'),crumb:'Dashboard',title:'Ringkasan Operasi',sub:'Kondisi kepatuhan, keselamatan, teknis, dan koordinasi wilayah IUP '+(coName()||'')+' dalam satu layar.',kpis:kp}),r.firstChild);
+  }catch(e){if(window.console)console.error(e)}
+  return r}})();
 VIEWS.kpi=function(){return kpiView()};
 VIEWS.sop=function(){return sopView()};
 VIEWS.panduan=function(){return guideView()};
