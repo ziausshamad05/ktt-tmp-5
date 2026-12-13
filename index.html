@@ -2126,8 +2126,8 @@ var SEED={
  ],
  reklamasi:[
   {id:'k1',area:'Bukaan Blok A',jenis:'Penghijauan (revegetasi)',tahap:'Revegetasi',lat:-4.652,lng:121.948,tahun:2026,bukaan:14,rencana:12,realisasi:8.5,target:'2026-12-31',biaya_rencana:420000000,biaya_real:301000000,pic:'Pengawas Lingkungan',kategori:'Area penambangan',kawasan:'HP',triwulan:'IV',demo:true},
-  {id:'k2',area:'Bukaan Blok B',jenis:'Penghijauan (revegetasi)',tahap:'Revegetasi',lat:-4.659,lng:121.962,tahun:2026,bukaan:11,rencana:9,realisasi:3.2,target:'2026-12-15',biaya_rencana:315000000,biaya_real:110000000,pic:'Pengawas Lingkungan',kategori:'Timbunan tanah pucuk',kawasan:'HL',triwulan:'IV',demo:true},
-  {id:'k3',area:'Jalan akses',jenis:'Penataan permukaan lahan',tahap:'Evaluasi keberhasilan',lat:-4.646,lng:121.955,tahun:2026,bukaan:4,rencana:4,realisasi:4,target:'2026-09-30',biaya_rencana:60000000,biaya_real:58000000,pic:'Pengawas Lingkungan',kategori:'Jalan tambang',kawasan:'non-hutan',triwulan:'III',demo:true}
+  {id:'k2',area:'Bukaan Blok B',jenis:'Penghijauan (revegetasi)',tahap:'Revegetasi',lat:-4.659,lng:121.962,tahun:2026,bukaan:11,rencana:9,realisasi:3.2,target:'2026-12-15',biaya_rencana:315000000,biaya_real:110000000,pic:'Pengawas Lingkungan',kategori:'Timbunan tanah zona pengakaran',kawasan:'HL',triwulan:'IV',demo:true},
+  {id:'k3',area:'Jalan akses',jenis:'Penataan permukaan lahan',tahap:'Evaluasi keberhasilan',lat:-4.646,lng:121.955,tahun:2026,bukaan:4,rencana:4,realisasi:4,target:'2026-09-30',biaya_rencana:60000000,biaya_real:58000000,pic:'Pengawas Lingkungan',kategori:'Jalan tambang dan/atau jalan angkut',kawasan:'Non-hutan',triwulan:'III',demo:true}
  ],
  laporan:[
   {id:'tw-2026-1',tahun:2026,tw:1,status:'Disusun',ob:0,jual:0,biaya:0,tk:0,k3:0,ppm:0,pnbp:0,bab_0:'Terisi',bab_1:'Nihil',bab_2:'Nihil',bab_3:'Nihil',bab_4:'Nihil',bab_5:'Nihil',bab_6:'Nihil',bab_7:'Nihil',bab_8:'Nihil',bab_9:'Nihil',bab_10:'Nihil',bab_11:'Nihil',bab_12:'Nihil',catatan:'Disusun dari Laporan Berkala Triwulan I 2026 (bertanggal 22 Oktober 2026): belum ada kegiatan operasional penambangan. Tanda terima penyampaian belum dicatat.'}
@@ -5306,6 +5306,9 @@ function rcJenis(r){return r.jenis||RC_JENIS[2]}
 function rcShort(s){return String(s||'').replace(/ \d{4}$/,'')}
 function rcTone(p,t){return p==null?'':p>=t?'good':p>=t-15?'warn':'crit'}
 
+var REX_KAT=['Area penambangan','Timbunan tanah zona pengakaran','Timbunan batuan samping/tanah penutup','Timbunan komoditas tambang','Timbunan limbah fasilitas penunjang','Jalan tambang dan/atau jalan angkut','Kolam sedimen','Instalasi pengolahan/pemurnian','Kantor dan perumahan','Bengkel','Pelabuhan','Landfill','Bukaan eksplorasi','Quarry','Lab dan preparasi','Longsoran','Lahan terbuka','Lainnya'];
+var REX_KAW=['HL','HP','Non-hutan'];
+var REX_TW=['I','II','III','IV'];
 CFG.reklamasi={key:'reklamasi',add:'Tambah area',empty:'Belum ada area reklamasi.',title:'Area reklamasi',
   fields:[
    {k:'area',l:'Area',t:'text',req:1},
@@ -5313,6 +5316,9 @@ CFG.reklamasi={key:'reklamasi',add:'Tambah area',empty:'Belum ada area reklamasi
    {k:'tahap',l:'Tahap saat ini',t:'select',o:RC_TAHAP},
    {k:'tahun',l:'Tahun rencana',t:'number',min:2000,max:2100},
    {k:'bukaan',l:'Luas bukaan lahan (ha)',t:'number',min:0},
+   {k:'kategori',l:'Kategori penggunaan lahan (ESDM)',t:'select',req:1,o:REX_KAT},
+   {k:'kawasan',l:'Status kawasan',t:'select',o:REX_KAW},
+   {k:'triwulan',l:'Triwulan',t:'select',o:REX_TW},
    {k:'rencana',l:'Rencana reklamasi (ha)',t:'number',req:1,min:0},
    {k:'realisasi',l:'Realisasi reklamasi (ha)',t:'number',req:1,min:0},
    {k:'target',l:'Target selesai',t:'date'},
@@ -6931,7 +6937,186 @@ RC_DASH.push(function(){
 
 RC_TABS=[['dashboard','Dashboard',function(){return rcDash()}],['rencana','Rencana vs realisasi',function(){return rcPlan()}],['giat','Kegiatan lapangan',rcGiat],['revegetasi','Revegetasi',function(){return rcRev()}],['pelihara','Pemeliharaan',function(){return rcPelihara()}],
   ['petak','Petak ukur',rcPetak],['nilai','Penilaian keberhasilan',rcNilai],['biaya','Biaya reklamasi',rcBiaya],['semai','Produksi bibit',rcSemai],['peruntukan','Peruntukan lahan',rcPeruntukan],['hayati','Keanekaragaman hayati',rcHayati],['aat','Air asam tambang',rcAat],['jadwal','Jadwal & pengingat',rcJadwal],
-  ['tanah','Tanah pucuk dan bibit',rcTanah],['erosi','Pengendali erosi',rcErosi],['pasca','Evaluasi dan pascatambang',rcPasca],['jaminan','Jaminan',function(){return rcJam()}],['serah','Serah terima',function(){return rcSerah()}],['dok','Dokumen dan laporan',rcDok]];
+  ['tanah','Tanah pucuk dan bibit',rcTanah],['erosi','Pengendali erosi',rcErosi],['pasca','Evaluasi dan pascatambang',rcPasca],['jaminan','Jaminan',function(){return rcJam()}],['serah','Serah terima',function(){return rcSerah()}],['dok','Dokumen dan laporan',rcDok],['ekspor','Ekspor laporan',function(){return rcEkspor()}]];
+
+/* ===== Ekspor laporan reklamasi format ESDM/RKAB (Excel dan PDF) ===== */
+var REX_ROM=['I','II','III','IV'];
+var REX_SEC=[['real','Realisasi Reklamasi (ESDM)'],['m16','Matriks 16 Penggunaan Lahan'],['m17','Matriks 17 Pembukaan Lahan'],['m18','Matriks 18 Reklamasi'],['kaw','Kawasan Hutan'],['biaya','Biaya Reklamasi'],['rev','Ringkasan revegetasi dan penilaian']];
+var REX_SHEET={real:'Realisasi Reklamasi',m16:'16 Penggunaan Lahan',m17:'17 Pembukaan Lahan',m18:'18 Reklamasi',kaw:'Kawasan Hutan',biaya:'Biaya Reklamasi',rev:'Revegetasi & Penilaian'};
+function rexTw(r){var i=REX_ROM.indexOf(String(r.triwulan||'').toUpperCase());return i<0?3:i}
+function rexKat(r){return REX_KAT.indexOf(r.kategori)>=0?r.kategori:'Lainnya'}
+function rexKaw(r){return REX_KAW.indexOf(r.kawasan)>=0?r.kawasan:'Non-hutan'}
+function rexYears(){
+  var m={};m[TODAY.getFullYear()]=1;
+  (S.reklamasi||[]).forEach(function(r){if(rcN(r.tahun))m[rcN(r.tahun)]=1});
+  (S.biaya||[]).forEach(function(r){if(rcN(r.tahun))m[rcN(r.tahun)]=1});
+  return Object.keys(m).map(Number).sort(function(a,b){return b-a});
+}
+/* Fungsi murni: semua tabel laporan dari S.reklamasi, S.biaya, S.revegetasi, S.nilai.
+   Kolom 'kinds': t teks, ha hektare, rp rupiah, pct persen, n bilangan bulat. Baris: {c:[...],t:'row'|'grp'|'sub'|'tot'}. */
+function rexData(Y,T){
+  Y=Number(Y)||TODAY.getFullYear();T=Math.min(4,Math.max(1,Math.round(Number(T))||4));
+  var R=(S.reklamasi||[]).map(function(r){return {k:rexKat(r),w:rexKaw(r),y:rcN(r.tahun),q:rexTw(r),b:rcN(r.bukaan),p:rcN(r.rencana),a:rcN(r.realisasi)}});
+  function agg(f,pred,kat,kaw){return R.reduce(function(s,x){return s+((kat==null||x.k===kat)&&(kaw==null||x.w===kaw)&&pred(x)?x[f]:0)},0)}
+  var before=function(x){return x.y<Y},inY=function(x){return x.y===Y},upTo=function(x){return x.y<Y||(x.y===Y&&x.q<T)},ytd=function(x){return x.y===Y&&x.q<T};
+  function twp(i){return function(x){return x.y===Y&&x.q===i}}
+  function mk(title,heads,kinds,fn,fix,opt){
+    opt=opt||{};var rows=[],tot=null,n=heads.length;
+    function one(kat,lab){var v=fn(kat);rows.push({t:'row',c:[lab].concat(v)});v.forEach(function(x,i){if(x!==''){tot=tot||[];tot[i]=(tot[i]||0)+x}})}
+    var others=REX_KAT.filter(function(k){return k!=='Area penambangan'});
+    one('Area penambangan','a. Area penambangan');
+    rows.push({t:'grp',c:['b. Area di luar penambangan:'].concat(heads.slice(1).map(function(){return ''}))});
+    others.forEach(function(k,i){one(k,(i+1)+') '+k)});
+    var tv=[];for(var i=0;i<n-1;i++)tv.push(tot&&tot[i]!=null?tot[i]:'');
+    if(fix)fix(tv);
+    rows.push({t:'tot',c:['TOTAL'].concat(tv)});
+    return {title:title,heads:heads,kinds:kinds,rows:rows};
+  }
+  var P='Kumulatif s.d. '+(Y-1),K='Kumulatif s.d. '+Y;
+  var d={Y:Y,T:T,sections:[]};
+  /* 1 Realisasi reklamasi */
+  d.sections.push({key:'real',name:'Realisasi Reklamasi (ESDM)',tables:[
+    mk('1. Lahan yang dibuka (ha)',['Uraian',P,'Tahun '+Y,K],['t','ha','ha','ha'],function(k){var p=agg('b',before,k),y=agg('b',ytd,k);return [p,y,p+y]}),
+    mk('2. Reklamasi (ha)',['Uraian','Rencana '+Y,'Realisasi '+Y,'Kumulatif realisasi s.d. '+Y],['t','ha','ha','ha'],function(k){return [agg('p',inY,k),agg('a',ytd,k),agg('a',upTo,k)]})]});
+  /* Matriks 16 */
+  var tw4=function(k,f){var o=[];for(var i=0;i<4;i++)o.push(i<T?agg(f,twp(i),k):'');return o};
+  d.sections.push({key:'m16',name:'Matriks 16 Rencana dan Realisasi Penggunaan Lahan',tables:[
+    mk('Matriks 16. Rencana dan Realisasi Penggunaan Lahan (ha)',['Uraian',P,'Rencana '+Y,'Realisasi TW I','Realisasi TW II','Realisasi TW III','Realisasi TW IV',K],['t','ha','ha','ha','ha','ha','ha','ha'],function(k){return [agg('b',before,k),agg('p',inY,k)].concat(tw4(k,'b'),[agg('b',upTo,k)])})]});
+  /* Matriks 17 */
+  d.sections.push({key:'m17',name:'Matriks 17 Rencana dan Realisasi Pembukaan Lahan',tables:[
+    mk('Matriks 17. Rencana dan Realisasi Pembukaan Lahan (ha)',['Uraian','Rencana bukaan '+Y,'Realisasi TW I','Realisasi TW II','Realisasi TW III','Realisasi TW IV','Total '+Y],['t','ha','ha','ha','ha','ha','ha'],function(k){return [agg('p',inY,k)].concat(tw4(k,'b'),[agg('b',ytd,k)])})]});
+  /* Matriks 18 */
+  d.sections.push({key:'m18',name:'Matriks 18 Rencana dan Realisasi Reklamasi',tables:[
+    mk('Matriks 18. Rencana dan Realisasi Reklamasi (ha)',['Uraian','Rencana '+Y,'Realisasi TW I','Realisasi TW II','Realisasi TW III','Realisasi TW IV','Total '+Y,'% capaian'],['t','ha','ha','ha','ha','ha','ha','pct'],function(k){var p=agg('p',inY,k),t=agg('a',ytd,k);return [p].concat(tw4(k,'a'),[t,p>0?t/p*100:''])},function(v){v[6]=v[0]>0&&v[5]!==''?v[5]/v[0]*100:''})]});
+  /* Kawasan hutan */
+  var kr=REX_KAW.map(function(w){return {t:'row',c:[w,agg('b',upTo,null,w),agg('a',upTo,null,w)]}});
+  kr.push({t:'tot',c:['TOTAL',kr.reduce(function(s,r){return s+r.c[1]},0),kr.reduce(function(s,r){return s+r.c[2]},0)]});
+  d.sections.push({key:'kaw',name:'Kawasan Hutan',tables:[{title:'Bukaan dan reklamasi menurut status kawasan (ha)',heads:['Status kawasan','Bukaan s.d. '+Y,'Reklamasi (realisasi) s.d. '+Y],kinds:['t','ha','ha'],rows:kr}]});
+  /* Biaya reklamasi */
+  var B=S.biaya||[],hasPrev=B.some(function(r){return rcN(r.tahun)===Y-1});
+  var gr=[['Langsung','1. Biaya langsung'],['Tidak langsung','2. Biaya tidak langsung']];
+  B.forEach(function(r){if(r.kelompok!=='Langsung'&&r.kelompok!=='Tidak langsung'&&!gr.some(function(g){return g[0]===(r.kelompok||'Lainnya')}))gr.push([r.kelompok||'Lainnya',(gr.length+1)+'. '+(r.kelompok||'Lainnya')])});
+  var bh=['Uraian'],bk=['t'];if(hasPrev){bh.push('Rencana '+(Y-1),'Realisasi '+(Y-1));bk.push('rp','rp')}bh.push('Rencana '+Y,'Realisasi '+Y,'Serapan %');bk.push('rp','rp','pct');
+  var nc=hasPrev?4:2,br=[],gt=[];for(var gi=0;gi<nc;gi++)gt.push(0);
+  function bcells(a){var o=a.slice();o.push(a[nc-2]>0?a[nc-1]/a[nc-2]*100:'');return o}
+  gr.forEach(function(g,gi2){
+    var items={},ord=[];
+    B.forEach(function(r){var kel=r.kelompok||'Lainnya';if(kel!==g[0])return;var yy=rcN(r.tahun);if(yy!==Y&&!(hasPrev&&yy===Y-1))return;
+      var key=String(r.komponen||'—')+(r.sub?' - '+r.sub:'');if(!items[key]){items[key]=[];for(var q=0;q<nc;q++)items[key].push(0);ord.push(key)}
+      var o=yy===Y?nc-2:0;items[key][o]+=rcN(r.rencana);items[key][o+1]+=rcN(r.realisasi)});
+    br.push({t:'grp',c:[g[1]].concat(bh.slice(1).map(function(){return ''}))});
+    var sub=[];for(var q2=0;q2<nc;q2++)sub.push(0);
+    ord.forEach(function(key){br.push({t:'row',c:[key].concat(bcells(items[key]))});items[key].forEach(function(x,i){sub[i]+=x})});
+    br.push({t:'sub',c:['SUBTOTAL '+(gi2+1)+' (Rp)'].concat(bcells(sub))});sub.forEach(function(x,i){gt[i]+=x});
+  });
+  br.push({t:'tot',c:['TOTAL (Rp)'].concat(bcells(gt))});
+  d.sections.push({key:'biaya',name:'Biaya Reklamasi',tables:[{title:'Biaya reklamasi tahun '+Y+(hasPrev?' dan '+(Y-1):''),heads:bh,kinds:bk,rows:br}]});
+  /* Revegetasi dan penilaian */
+  var lim=Y+'-'+('0'+(T*3)).slice(-2)+'-31',last={};
+  (S.revegetasi||[]).forEach(function(r){if(!r.tanggal||String(r.tanggal)>lim)return;var a=r.area||'—';if(!last[a]||String(r.tanggal)>=String(last[a].tanggal))last[a]=r});
+  var vr=Object.keys(last).sort().map(function(a){var r=last[a],dt=rcN(r.ditanam),hd=Math.min(rcN(r.hidup),dt||rcN(r.hidup));return {t:'row',c:[a,fmt(r.tanggal),dt,hd,dt>0?hd/dt*100:'',r.kondisi||'—']}});
+  if(vr.length){var sd=vr.reduce(function(s,r){return s+r.c[2]},0),sh=vr.reduce(function(s,r){return s+r.c[3]},0);vr.push({t:'tot',c:['TOTAL','',sd,sh,sd>0?sh/sd*100:'','']})}
+  var NL=(S.nilai||[]).filter(function(r){return rcN(r.tahun)===Y}),tots=NL.map(nilaiTotal).filter(function(x){return x!=null});
+  var nr=NL.map(function(r){var t=nilaiTotal(r);return {t:'row',c:[r.area||'—',rcN(r.skor_penataan),rcN(r.skor_revegetasi),rcN(r.skor_akhir),t==null?'':t,nilaiLulus(r)?'Lulus':'Belum lulus']}});
+  if(nr.length)nr.push({t:'tot',c:['RATA-RATA / LULUS','','','',tots.length?Math.round(tots.reduce(function(s,x){return s+x},0)/tots.length):'',NL.filter(nilaiLulus).length+' dari '+NL.length+' lulus']});
+  d.sections.push({key:'rev',name:'Ringkasan revegetasi dan penilaian',tables:[
+    {title:'Revegetasi per area (pemantauan terakhir s.d. TW '+REX_ROM[T-1]+' '+Y+')',heads:['Area','Pemantauan terakhir','Ditanam (pokok)','Hidup (pokok)','% hidup','Kondisi'],kinds:['t','t','n','n','pct','t'],rows:vr},
+    {title:'Penilaian keberhasilan tahun '+Y,heads:['Area','Skor penataan','Skor revegetasi','Skor akhir','Total','Status'],kinds:['t','n','n','n','n','t'],rows:nr}]});
+  return d;
+}
+function rexFmt(v,k){
+  if(v===''||v==null)return '';
+  if(k==='ha')return Number(v).toLocaleString('id-ID',{minimumFractionDigits:2,maximumFractionDigits:2});
+  if(k==='rp')return rcRp(v);
+  if(k==='pct')return Math.round(Number(v))+'%';
+  if(k==='n')return nf(v);
+  return String(v);
+}
+function rexXVal(v,k){
+  if(v===''||v==null)return '';
+  if(k==='ha')return Math.round(Number(v)*100)/100;
+  if(k==='pct')return Math.round(Number(v)*10)/10;
+  return v;
+}
+function rexHead(Y,T){return {co:(typeof coName==='function'&&coName())||'—',judul:'Laporan Realisasi Reklamasi Tahun '+Y+' (s.d. Triwulan '+REX_ROM[T-1]+')',tgl:fmt(isoOf(TODAY))}}
+function rexSel(){ui.rexS=ui.rexS||{};REX_SEC.forEach(function(s){if(ui.rexS[s[0]]==null)ui.rexS[s[0]]=true});return ui.rexS}
+function rexPick(){var D=rexData(ui.rexY||rexYears()[0],ui.rexT||4),sel=rexSel();D.sections=D.sections.filter(function(s){return sel[s.key]});return D}
+function rexSheetName(key,used){var n=REX_SHEET[key].slice(0,31);while(used[n])n=n.slice(0,30)+'_';used[n]=1;return n}
+function rexSheetRows(D,sec,H){
+  var a=[[H.co],[H.judul],['Dicetak: '+H.tgl],['Bagian: '+sec.name],[]];
+  sec.tables.forEach(function(t){
+    a.push([t.title]);a.push(t.heads.slice());
+    t.rows.forEach(function(r){a.push(r.t==='grp'?[r.c[0]]:r.c.map(function(v,i){return rexXVal(v,t.kinds[i])}))});
+    a.push([]);
+  });
+  return a;
+}
+function rexDownload(){
+  var D=rexPick(),H=rexHead(D.Y,D.T);
+  if(!D.sections.length){toast('Pilih minimal satu bagian laporan');return}
+  gisLib('xlsx').then(function(X){
+    var wb=X.utils.book_new(),used={};
+    D.sections.forEach(function(sec){
+      var rows=rexSheetRows(D,sec,H),ws=X.utils.aoa_to_sheet(rows),w=[{wch:52}],mx=0;
+      rows.forEach(function(r){mx=Math.max(mx,r.length)});
+      for(var i=1;i<mx;i++)w.push({wch:18});
+      ws['!cols']=w;X.utils.book_append_sheet(wb,ws,rexSheetName(sec.key,used));
+    });
+    var out=X.write(wb,{bookType:'xlsx',type:'array'});
+    gisUnduh(new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),'Laporan-Reklamasi-'+D.Y+'-TW'+D.T+'.xlsx');
+    toast('Excel diunduh');
+  }).catch(function(e){toast(e&&e.message?e.message:'Gagal membuat Excel')});
+}
+function rexEsc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function rexHtml(D,H){
+  var css='@page{size:A4 landscape;margin:12mm}body{font:11px/1.35 system-ui,Arial,sans-serif;color:#111;margin:0}h1{font-size:15px;margin:0}h2{font-size:13px;margin:14px 0 6px}h3{font-size:11.5px;margin:12px 0 4px}.m{color:#444;margin:2px 0}table{border-collapse:collapse;width:100%;margin-bottom:8px}th,td{border:1px solid #888;padding:3px 5px;text-align:left}th{background:#eee}td.r{text-align:right}tr.grp td{font-weight:600;background:#f6f6f6}tr.sub td,tr.tot td{font-weight:700}tr.tot td{background:#eee}.pb{page-break-before:always}';
+  var o='<!doctype html><html><head><meta charset="utf-8"><title>'+rexEsc(H.judul)+'</title><style>'+css+'</style></head><body>';
+  D.sections.forEach(function(sec,si){
+    o+='<section'+(si?' class="pb"':'')+'><h1>'+rexEsc(H.co)+'</h1><p class="m"><b>'+rexEsc(H.judul)+'</b></p><p class="m">Dicetak: '+rexEsc(H.tgl)+'</p><h2>'+rexEsc(sec.name)+'</h2>';
+    sec.tables.forEach(function(t){
+      o+='<h3>'+rexEsc(t.title)+'</h3><table><thead><tr>'+t.heads.map(function(x){return '<th>'+rexEsc(x)+'</th>'}).join('')+'</tr></thead><tbody>';
+      t.rows.forEach(function(r){o+='<tr class="'+r.t+'">'+r.c.map(function(v,i){return '<td'+(i&&t.kinds[i]!=='t'?' class="r"':'')+'>'+rexEsc(rexFmt(v,t.kinds[i]))+'</td>'}).join('')+'</tr>'});
+      o+='</tbody></table>';
+    });
+    o+='</section>';
+  });
+  return o+'</body></html>';
+}
+function rexPrint(){
+  var D=rexPick(),H=rexHead(D.Y,D.T);
+  if(!D.sections.length){toast('Pilih minimal satu bagian laporan');return}
+  var f=document.createElement('iframe');f.setAttribute('aria-hidden','true');f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';
+  document.body.appendChild(f);
+  var doc=f.contentWindow.document;doc.open();doc.write(rexHtml(D,H));doc.close();
+  setTimeout(function(){try{f.contentWindow.focus();f.contentWindow.print()}catch(e){toast('Gagal membuka dialog cetak')}setTimeout(function(){f.remove()},60000)},300);
+}
+function rcEkspor(){
+  var yrs=rexYears();if(!ui.rexY)ui.rexY=yrs[0];if(!ui.rexT)ui.rexT=4;
+  var sel=rexSel(),root=h('div',{style:'display:flex;flex-direction:column;gap:16px'});
+  var ys=h('select',{id:'rex-y','aria-label':'Tahun',onchange:function(){ui.rexY=Number(this.value);paint()}},yrs.map(function(y){return h('option',{value:y,selected:y===ui.rexY},String(y))}));
+  var ts=h('select',{id:'rex-t','aria-label':'Triwulan sampai dengan',onchange:function(){ui.rexT=Number(this.value);paint()}},REX_ROM.map(function(q,i){return h('option',{value:i+1,selected:i+1===ui.rexT},q)}));
+  var checks=h('div',{style:'display:flex;flex-wrap:wrap;gap:6px 18px'},REX_SEC.map(function(s){
+    return h('label',{style:'display:inline-flex;align-items:center;gap:6px'},h('input',{type:'checkbox',checked:!!sel[s[0]],onchange:function(){sel[s[0]]=this.checked;paint()}}),s[1])}));
+  root.append(panel('Ekspor laporan reklamasi','Tabel format ESDM dan matriks RKAB dihitung dari data area, biaya, revegetasi, dan penilaian di aplikasi. Kolom triwulan hanya terisi sampai triwulan yang dipilih.',
+    h('div',{style:'display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:10px'},h('label',null,'Tahun '),ys,h('label',null,'Triwulan s.d. '),ts),
+    checks,
+    h('div',{style:'display:flex;flex-wrap:wrap;gap:8px;margin-top:12px'},
+      h('button',{type:'button',class:'btn primary',onclick:rexDownload},'Unduh Excel (.xlsx)'),
+      h('button',{type:'button',class:'btn',onclick:rexPrint},'Cetak / Simpan PDF'))));
+  var D=rexPick();
+  if(!D.sections.length)root.append(h('p',{class:'empty',text:'Pilih minimal satu bagian laporan.'}));
+  D.sections.forEach(function(sec){
+    var p=panel(sec.name,'Tahun '+D.Y+', s.d. triwulan '+REX_ROM[D.T-1]);
+    sec.tables.forEach(function(t){
+      var body=t.rows.filter(function(r){return r.t!=='tot'}).map(function(r){return r.c.map(function(v,i){return rexFmt(v,t.kinds[i])})});
+      var tr=t.rows.filter(function(r){return r.t==='tot'})[0];
+      p.append(h('h3',{text:t.title,style:'margin:12px 0 6px;font-size:14px'}));
+      p.append(body.length||tr?rcTable(t.heads,body,tr?tr.c.map(function(v,i){return rexFmt(v,t.kinds[i])}):null):h('p',{class:'empty',text:'Belum ada data.'}));
+    });
+    root.append(p);
+  });
+  return root;
+}
 
 /* ===== navigasi dengan toggle: ponsel = buka/tutup, desktop = ciutkan ke ikon, grup bisa dilipat ===== */
 var NV={rail:false,fold:{},open:false,last:null},NVB=false;
