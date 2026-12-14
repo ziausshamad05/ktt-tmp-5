@@ -57,9 +57,12 @@ jobs:
           SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
           KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
         run: |
-          test -n "$SSH_KEY" && test -n "$KNOWN_HOSTS"
+          test -n "$SSH_KEY" || { echo "::error::Secret VPS_SSH_KEY kosong"; exit 1; }
+          test -n "$KNOWN_HOSTS" || { echo "::error::Secret VPS_KNOWN_HOSTS kosong"; exit 1; }
+          test -n "${{ secrets.VPS_HOST }}" || { echo "::error::Secret VPS_HOST kosong"; exit 1; }
+          test -n "${{ secrets.VPS_USER }}" || { echo "::error::Secret VPS_USER kosong"; exit 1; }
           install -d -m 700 ~/.ssh
-          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy && chmod 600 ~/.ssh/deploy
+          ( umask 077; printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy )
           printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
           printf 'Host vps\n  HostName %s\n  User %s\n  IdentityFile ~/.ssh/deploy\n  StrictHostKeyChecking yes\n  BatchMode yes\n' \
             "${{ secrets.VPS_HOST }}" "${{ secrets.VPS_USER }}" > ~/.ssh/config
@@ -70,20 +73,29 @@ jobs:
           [ "$IKUT_PENGELOLA" = 1 ] && FILES="$FILES pengelola.html"
           tar -czf - $FILES | ssh vps "
             set -eu
-            D=$DEPLOY_DIR; B=$BACKUP_DIR; S=\$D/.staging-$GITHUB_SHA
+            umask 022
+            # catatan: set -e tidak menghentikan skrip pada rantai &&, jadi tiap langkah penting di baris sendiri
+            D=$DEPLOY_DIR; B=$BACKUP_DIR; S=\$B/.staging-$GITHUB_SHA
             test -d \$D
-            mkdir -p \$B \$S
-            tar -xzf - -C \$S
+            mkdir -p \$B
+            chmod 700 \$B
+            # staging di luar web root; dibersihkan juga bila deploy gagal di tengah
+            trap 'rm -rf -- \"\$S\"' EXIT
+            mkdir -p \$S
+            tar -xzf - -C \$S --no-same-owner
+            # pastikan nginx (user lain di container) bisa membaca
+            chmod -R u=rwX,go=rX \$S
             # backup versi yang sedang live
             ( cd \$D && tar -czf \$B/live-\$(date +%Y%m%d-%H%M%S)-sebelum-${GITHUB_SHA::7}.tgz \
                 --ignore-failed-read index.html pengelola.html img 2>/dev/null || true )
             # gambar dulu (index baru merujuk ke img/), lalu html dengan mv atomik
-            mkdir -p \$D/img && cp -a \$S/img/. \$D/img/
+            mkdir -p \$D/img
+            cp -a \$S/img/. \$D/img/
             for f in pengelola.html index.html; do
               [ -f \$S/\$f ] || continue
-              cp \$S/\$f \$D/.\$f.new && mv -f \$D/.\$f.new \$D/\$f
+              cp -p \$S/\$f \$D/.\$f.new
+              mv -f \$D/.\$f.new \$D/\$f
             done
-            rm -rf \$S
             ls -1t \$B/live-*.tgz | tail -n +11 | xargs -r rm -f
             sha256sum \$D/index.html
           " | tee remote.out
