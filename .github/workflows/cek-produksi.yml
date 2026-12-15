@@ -1,0 +1,34 @@
+# Deploy produksi sekarang dilakukan oleh container "ktt-autodeploy" di VPS,
+# yang menarik branch main tiap 2 menit (lihat deploy/autodeploy.sh).
+# Workflow ini hanya MEMERIKSA: setelah push ke main yang mengubah index.html
+# atau img/, tunggu sampai situs live memuat index.html yang sama (maks 20 menit).
+name: Cek produksi KTT
+
+on:
+  push:
+    branches: [main]
+    paths: ["index.html", "img/**"]
+  workflow_dispatch:
+
+concurrency:
+  group: cek-produksi-ktt
+  cancel-in-progress: true
+
+jobs:
+  cek:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tunggu situs live sama dengan commit ini
+        run: |
+          WANT=$(sha256sum index.html | cut -d' ' -f1)
+          echo "Hash index.html di commit ini: $WANT"
+          for i in $(seq 1 40); do
+            GOT=$(curl -fsS --max-time 60 "https://kttplatform.id/index.html?cek=$GITHUB_SHA-$i" | sha256sum | cut -d' ' -f1 || true)
+            if [ "$GOT" = "$WANT" ]; then echo "Live sudah sama (percobaan $i)."; exit 0; fi
+            echo "Percobaan $i: live $GOT belum sama, tunggu 30 detik..."
+            sleep 30
+          done
+          echo "::error::Situs live belum memuat versi ini setelah 20 menit. Cek log container ktt-autodeploy di VPS."
+          exit 1
