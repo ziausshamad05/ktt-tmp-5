@@ -79,6 +79,8 @@ jobs:
           )
           # Sidik jari kunci PUBLIK pasangannya (aman ditampilkan) untuk dicocokkan
           # dengan authorized_keys kttdeploy di VPS.
+          # Diagnosa tanpa membuka isi kunci: hanya panjang dan penanda.
+          echo "Diagnosa VPS_SSH_KEY: $(printf '%s' "$SSH_KEY" | wc -c) karakter, $(printf '%s\n' "$SSH_KEY" | wc -l) baris, BEGIN=$(printf '%s' "$SSH_KEY" | grep -c 'BEGIN' || true), END=$(printf '%s' "$SSH_KEY" | grep -c 'END' || true); berkas jadi $(wc -c < ~/.ssh/deploy) byte"
           ssh-keygen -y -f ~/.ssh/deploy > ~/.ssh/deploy.pub || { echo "::error::VPS_SSH_KEY bukan kunci privat yang valid (salin ulang dari cat /root/kttdeploy_key)"; exit 1; }
           echo "Kunci deploy: $(ssh-keygen -l -f ~/.ssh/deploy.pub)"
           cut -c1-60 ~/.ssh/deploy.pub
