@@ -63,7 +63,12 @@ jobs:
           test -n "${{ secrets.VPS_USER }}" || { echo "::error::Secret VPS_USER kosong"; exit 1; }
           install -d -m 700 ~/.ssh
           ( umask 077; printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy )
-          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          # Terima format apa pun (dengan/tanpa alamat di depan, dari .pub atau
+          # ssh-keyscan): ambil pasangan "tipe kunci" lalu pasangkan ke VPS_HOST.
+          HK=$(printf '%s\n' "$KNOWN_HOSTS" | grep -oE '(ssh-ed25519|ecdsa-sha2-nistp[0-9]+|ssh-rsa) [A-Za-z0-9+/=]+' || true)
+          test -n "$HK" || { echo "::error::VPS_KNOWN_HOSTS tidak berisi kunci host (ssh-ed25519 AAAA...)"; exit 1; }
+          printf '%s\n' "$HK" | sed "s|^|${{ secrets.VPS_HOST }} |" > ~/.ssh/known_hosts
+          echo "Kunci host terpasang: $(wc -l < ~/.ssh/known_hosts) baris"
           printf 'Host vps\n  HostName %s\n  User %s\n  IdentityFile ~/.ssh/deploy\n  StrictHostKeyChecking yes\n  BatchMode yes\n' \
             "${{ secrets.VPS_HOST }}" "${{ secrets.VPS_USER }}" > ~/.ssh/config
 
