@@ -63,14 +63,20 @@ jobs:
           test -n "${{ secrets.VPS_USER }}" || { echo "::error::Secret VPS_USER kosong"; exit 1; }
           install -d -m 700 ~/.ssh
           ( umask 077; printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy )
-          # Terima format apa pun (dengan/tanpa alamat di depan, dari .pub atau
-          # ssh-keyscan): ambil pasangan "tipe kunci" lalu pasangkan ke VPS_HOST.
-          HK=$(printf '%s\n' "$KNOWN_HOSTS" | grep -oE '(ssh-ed25519|ecdsa-sha2-nistp[0-9]+|ssh-rsa) [A-Za-z0-9+/=]+' || true)
-          test -n "$HK" || { echo "::error::VPS_KNOWN_HOSTS tidak berisi kunci host (ssh-ed25519 AAAA...)"; exit 1; }
-          printf '%s\n' "$HK" | sed "s|^|${{ secrets.VPS_HOST }} |" > ~/.ssh/known_hosts
+          # Kunci host PUBLIK VPS (dari /etc/ssh/ssh_host_ed25519_key.pub, dicek
+          # 15 Des 2026). Ditanam di sini agar tidak bergantung pada format secret;
+          # VPS_KNOWN_HOSTS tetap dipakai sebagai tambahan bila isinya valid.
+          HOSTKEY='ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOP9DyV+0Yegpw9y4YkJv727nywhV05/Ou/zw4clULse'
+          H="$(printf '%s' "${{ secrets.VPS_HOST }}" | tr -d '[:space:]')"
+          {
+            printf '%s %s\n' "$H" "$HOSTKEY"
+            printf '72.60.76.5,srv2116611.hstgr.cloud %s\n' "$HOSTKEY"
+            printf '%s\n' "$KNOWN_HOSTS" | tr -d '\r' | grep -oE '(ssh-ed25519|ecdsa-sha2-nistp[0-9]+|ssh-rsa) [A-Za-z0-9+/=]+' | sed "s|^|$H |" || true
+          } > ~/.ssh/known_hosts
+          ssh-keygen -l -f ~/.ssh/known_hosts || true
           echo "Kunci host terpasang: $(wc -l < ~/.ssh/known_hosts) baris"
           printf 'Host vps\n  HostName %s\n  User %s\n  IdentityFile ~/.ssh/deploy\n  StrictHostKeyChecking yes\n  BatchMode yes\n' \
-            "${{ secrets.VPS_HOST }}" "${{ secrets.VPS_USER }}" > ~/.ssh/config
+            "$H" "$(printf '%s' "${{ secrets.VPS_USER }}" | tr -d '[:space:]')" > ~/.ssh/config
 
       - name: Kirim dan pasang (atomik, dengan backup)
         run: |
