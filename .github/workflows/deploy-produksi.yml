@@ -62,7 +62,26 @@ jobs:
           test -n "${{ secrets.VPS_HOST }}" || { echo "::error::Secret VPS_HOST kosong"; exit 1; }
           test -n "${{ secrets.VPS_USER }}" || { echo "::error::Secret VPS_USER kosong"; exit 1; }
           install -d -m 700 ~/.ssh
-          ( umask 077; printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy )
+          # Pulihkan format kunci privat: salinan dari terminal HP sering membuat
+          # baris tergabung/terpotong/CRLF. Ambil isi base64 di antara BEGIN/END,
+          # buang semua spasi/baris baru, lalu bungkus ulang 70 karakter per baris.
+          (
+            umask 077
+            K=$(printf '%s' "$SSH_KEY" | tr -d '\r\n')
+            T=$(printf '%s' "$K" | grep -oE 'BEGIN [A-Z ]*PRIVATE KEY' | head -1 | sed 's/^BEGIN //')
+            if [ -n "$T" ]; then
+              BODY=$(printf '%s' "$K" | sed -E "s/.*-----BEGIN $T-----//; s/-----END $T-----.*//" | tr -d '[:space:]')
+              { echo "-----BEGIN $T-----"; printf '%s' "$BODY" | fold -w 70; echo; echo "-----END $T-----"; } > ~/.ssh/deploy
+            else
+              # tanpa header: anggap seluruh isi base64 dari berkas kunci utuh
+              printf '%s' "$K" | tr -d '[:space:]' | base64 -d > ~/.ssh/deploy 2>/dev/null || printf '%s\n' "$K" > ~/.ssh/deploy
+            fi
+          )
+          # Sidik jari kunci PUBLIK pasangannya (aman ditampilkan) untuk dicocokkan
+          # dengan authorized_keys kttdeploy di VPS.
+          ssh-keygen -y -f ~/.ssh/deploy > ~/.ssh/deploy.pub || { echo "::error::VPS_SSH_KEY bukan kunci privat yang valid (salin ulang dari cat /root/kttdeploy_key)"; exit 1; }
+          echo "Kunci deploy: $(ssh-keygen -l -f ~/.ssh/deploy.pub)"
+          cut -c1-60 ~/.ssh/deploy.pub
           # Kunci host PUBLIK VPS (dari /etc/ssh/ssh_host_ed25519_key.pub, dicek
           # 15 Des 2026). Ditanam di sini agar tidak bergantung pada format secret;
           # VPS_KNOWN_HOSTS tetap dipakai sebagai tambahan bila isinya valid.
@@ -124,4 +143,4 @@ jobs:
 
       - name: Bersihkan kunci
         if: always()
-        run: rm -f ~/.ssh/deploy
+        run: rm -f ~/.ssh/deploy ~/.ssh/deploy.pub
