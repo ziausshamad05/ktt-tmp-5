@@ -1,0 +1,68 @@
+# Pengaman deploy: main TIDAK langsung tayang.
+#   1. Push ke main (index.html / img/) -> job "uji" menjalankan uji otomatis.
+#   2. Bila lolos, job "rilis" menunggu persetujuan direktur (environment
+#      "rilis-produksi", Required reviewers) -> satu klik "Approve and deploy".
+#   3. Setelah disetujui, branch produksi dimajukan (fast-forward) ke commit itu.
+#   4. Container ktt-autodeploy di VPS mengikuti branch produksi dan memasangnya;
+#      workflow "Cek produksi KTT" memverifikasi situs live.
+name: Rilis produksi KTT
+
+on:
+  push:
+    branches: [main]
+    paths: ["index.html", "img/**"]
+  workflow_dispatch:
+
+concurrency:
+  group: rilis-produksi-ktt
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  uji:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Pasang Playwright (Chromium)
+        run: |
+          npm install --no-save --no-audit --no-fund playwright@1
+          npx playwright install --with-deps chromium
+      - name: Uji situs
+        run: node .github/scripts/uji-situs.cjs
+
+  rilis:
+    needs: uji
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: rilis-produksi
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Majukan branch produksi ke commit ini (fast-forward saja)
+        run: |
+          git fetch origin produksi
+          if ! git merge-base --is-ancestor origin/produksi "$GITHUB_SHA"; then
+            echo "::error::produksi berisi commit yang tidak ada di main; selaraskan dulu secara manual."
+            exit 1
+          fi
+          git push origin "$GITHUB_SHA:refs/heads/produksi"
+          echo "produksi -> ${GITHUB_SHA::7}. Situs tayang dalam beberapa menit (lihat 'Cek produksi KTT')." >> "$GITHUB_STEP_SUMMARY"
+      - name: Tunggu situs live sama dengan commit ini (maks 20 menit)
+        run: |
+          WANT=$(sha256sum index.html | cut -d' ' -f1)
+          for i in $(seq 1 40); do
+            GOT=$(curl -fsS --max-time 60 "https://kttplatform.id/index.html?cek=$GITHUB_SHA-$i" | sha256sum | cut -d' ' -f1 || true)
+            if [ "$GOT" = "$WANT" ]; then echo "Live sudah sama (percobaan $i)." | tee -a "$GITHUB_STEP_SUMMARY"; exit 0; fi
+            echo "Percobaan $i: live belum sama, tunggu 30 detik..."; sleep 30
+          done
+          echo "::error::Situs live belum memuat versi ini setelah 20 menit. Cek log container ktt-autodeploy (harus BRANCH=produksi)."
+          exit 1

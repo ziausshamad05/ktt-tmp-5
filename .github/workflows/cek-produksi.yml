@@ -1,12 +1,12 @@
-# Deploy produksi sekarang dilakukan oleh container "ktt-autodeploy" di VPS,
-# yang menarik branch main tiap 2 menit (lihat deploy/autodeploy.sh).
-# Workflow ini hanya MEMERIKSA: setelah push ke main yang mengubah index.html
-# atau img/, tunggu sampai situs live memuat index.html yang sama (maks 20 menit).
+# Deploy produksi dilakukan oleh container "ktt-autodeploy" di VPS,
+# yang menarik branch produksi tiap 2 menit (lihat deploy/autodeploy.sh).
+# Workflow ini hanya MEMERIKSA (dipicu push manual ke produksi atau dijalankan
+# manual): tunggu sampai situs live memuat index.html yang sama (maks 20 menit).
 name: Cek produksi KTT
 
 on:
   push:
-    branches: [main]
+    branches: [produksi]
     paths: ["index.html", "img/**"]
   workflow_dispatch:
 

@@ -3,13 +3,14 @@
 # Berjalan di container alpine "ktt-autodeploy" di VPS srv2116611.
 #   /web     = /srv/platform-ktt (produksi, dibind-mount ke nginx platform-ktt)
 #   /backups = /root/ktt-backups (backup + status)
-# Tiap INTERVAL detik: cek commit terbaru branch main. Bila berubah, unduh
+# Tiap INTERVAL detik: cek commit terbaru branch produksi (dimajukan oleh workflow
+# "Rilis produksi KTT" setelah uji lolos dan disetujui direktur). Bila berubah, unduh
 # index.html + img/* pada commit itu, cocokkan hash blob git, lalu pasang hanya
 # berkas yang isinya berbeda, secara atomik, dengan backup sebelumnya.
 # pengelola.html dan berkas lain di /web tidak disentuh; berkas tidak dihapus.
 set -u
 REPO="${REPO:-ziausshamad05/ktt-tmp-5}"
-BRANCH="${BRANCH:-main}"
+BRANCH="${BRANCH:-produksi}"
 INTERVAL="${INTERVAL:-120}"
 WEB="${WEB:-/web}"
 BK="${BK:-/backups}"
